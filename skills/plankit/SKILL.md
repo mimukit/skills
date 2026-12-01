@@ -82,7 +82,7 @@ The chosen approach and what it **reuses** from the existing codebase, then the 
 ### Phase 1: <name>
 Attended: <only when the phase needs a person: the pick or approval it waits on>
 <the tasks>
-Done when: <an observable a reviewer can check: a command and its output, a behavior in the running app, a test that passes>
+Done when: <an observable a reviewer can check: a behavior in the running app, a test that passes, a command and its output>
 
 ## Migration and rollback
 Only when the plan changes stored data (a schema, a persisted file format, existing records). How existing data moves to the new shape, in which phase, and how to undo it if the phase fails. Omit the section otherwise.
@@ -97,6 +97,8 @@ Explicit scope boundaries, meaning what this plan deliberately does not cover.
 A hardened plan additionally carries a **`Grilled: YYYY-MM-DD` line directly under the title**. grillkit writes it when the plan survives a grill session, and issuekit reads it as the gate for filing issues `ready`. plankit never writes the stamp itself; a fresh draft is ungrilled by definition.
 
 **Every phase ends on a `Done when:` line**, the acceptance observable. It names something a person or a test can check after the phase ships, never an intent ("auth works").
+
+**A gate line reads "the repo's done-gate passes"**, plus each observable the gate does not already check. The done-gate is the gate command the repo's agent guide declares, else its test, typecheck, and lint commands. Write the phrase alone, with no command list beside it, because a builder reads a hand-picked list as the whole gate and skips the rest.
 
 **The last phase's `Done when:` carries the target when the build can measure it**, so the build checks the number instead of only recording it. A metric that only shows after release stays in Context, marked `measured after release`, because no build can check it.
 
