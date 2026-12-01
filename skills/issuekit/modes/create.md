@@ -68,6 +68,7 @@ Conventions for the body:
 
 - **Scale the body to the work.** A one-line fix is one issue with one acceptance criterion.
 - **Write acceptance criteria as `- [ ]` checkboxes**, under the phase they belong to, giving a concrete verifiable definition of done for that phase. A single-phase issue drops the headings and carries one flat list.
+- **Write a gate criterion as `- [ ] the repo's done-gate passes`**, plus one criterion for each observable the gate does not already check. The done-gate is the gate command the repo's agent guide declares, else its test, typecheck, and lint commands. A plan line that lists gate commands becomes that one criterion, with no command list beside it, because a builder reads a hand-picked list as the whole gate and skips the rest.
 - **Order the phases as they build.** One branch builds them in sequence, so a phase may assume every phase above it has landed and must assume nothing about the ones below.
 - **Don't hard-code file paths**, because they go stale as the branch evolves; describe the change by behavior and area instead. The one exception is a **decision-rich snippet** (a schema, state machine, type, reducer) where the decision *is* the code, so include it, trimmed to just the substantive part.
 
