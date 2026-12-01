@@ -70,6 +70,12 @@ A sync rewrites a published branch and outdates review threads, so it runs only 
 - **Every sync push uses `--force-with-lease`**, never bare `--force`, and reports how many review threads it outdated. mergekit force-pushes only inside a sync, never to tidy history.
 - **A fork PR takes no push.** You can review and merge it, but you cannot push to it, so it refuses a sync and a fix.
 
+## The gate
+
+The gate is the local check that runs before every push mergekit makes. When the repo's agent-instructions file (`CLAUDE.md` or an equivalent) or its contributing guide declares a done-gate command, such as `make check` or `pnpm gate`, the gate is that whole command, never only the step that failed. Without one, the gate is the repo's test, build, and lint commands.
+
+A round that services red CI adds every CI step that did not run to the gate, as `fix`'s [Gather the feedback](modes/fix.md#1-gather-the-feedback) step lists them. The gate passes only when the gate command and each of those steps pass. A step that cannot run locally, such as a deploy or a step that needs CI secrets, is named in the hand-off as unchecked.
+
 ## The modes
 
 The mode bodies live in one file each under `modes/`. Route with [When this fires](#when-this-fires), read that one file, and follow it. Everything above this line applies to every mode.

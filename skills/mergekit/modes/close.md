@@ -124,7 +124,7 @@ Take the Merge path or the [Fix path](#fix-path), whichever verdict the reviewer
 The reviewer wants changes. Fix them in the reviewer's live worktree, and do not hand the work back to whatever opened the PR.
 
 1. Turn the reviewer's findings into a concrete spec and implement them **in the live worktree**, preferring an installed implementation skill. Ends when every finding maps to a change or to a stated reason it was not made.
-2. Run the repo's test and build gate. Ends with a pass, or a stop that reports the failure.
+2. Run [the gate](../SKILL.md#the-gate). When red CI sent you to this path, first list the CI steps that did not run, as `fix`'s [Gather the feedback](./fix.md#1-gather-the-feedback) step does, and run them as part of the gate. Ends with a pass, or a stop that reports the failure.
 3. Commit in the repo's own style, preferring an installed commit skill. Ends when no change from this round is left uncommitted.
 4. Push. The PR updates in place; the reviewer stays in the same worktree with the app still running. Ends when `origin` holds the new head.
 5. **Hand off.** Return to the review, re-printing only what changed (the commits you added, the gate result, the pushed branch), name the worktree still standing with the app still running, and give the next move: re-test the fixed behavior, then `close <n>` again for the merge decision. Do not merge; a merge needs a fresh confirmation.
