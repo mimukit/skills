@@ -26,7 +26,7 @@ If you only remember one thing: **[`statuskit`](../../skills/statuskit/SKILL.md)
             ▼
    SHIP     prkit ──▶ PR open, issue ──▶ in-review
             ▼
-   LAND     mergekit start ──▶ mergekit close ──▶ issuekit close
+   LAND     mergekit start ──▶ mergekit close (runs issuekit close + sync)
             ▼
    RELEASE  releasekit ──▶ changelog · tag · GitHub release   (when you're cutting one)
 
@@ -65,7 +65,7 @@ flowchart TD
 
     subgraph land["LAND"]
         direction LR
-        M1["mergekit start"] --> M2["mergekit close"] --> M3["issuekit close"]
+        M1["mergekit start"] --> M2["mergekit close<br>runs issuekit close + sync"]
     end
 
     RL["releasekit<br>changelog · tag · GitHub release<br>per release, not per issue"]
@@ -78,7 +78,7 @@ flowchart TD
     PR --> P
     PD --> F --> S --> I
     W --> SH --> M1
-    M3 --> RL
+    M2 --> RL
 
     ST -.-> F
     ST -.-> S
@@ -88,7 +88,7 @@ flowchart TD
     GK -.-> S
     GK -.-> SH
     GK -.-> M1
-    GK -.-> M3
+    GK -.-> M2
 
     G -.-> DK
 ```
@@ -107,7 +107,7 @@ Its ladder, when `gh` is available:
 |---|---|---|
 | 0 † | a workable `critical` issue that isn't already the crowned move | drop what you're on — `issuekit start` it, or resume it |
 | 1 | your PR is red or has changes requested | `mergekit fix` |
-| 2 | your PR that nobody is reviewing | self-review it, or request a reviewer |
+| 2 | your PR that nobody is reviewing | self-review it with `mergekit start <N>`, or request a reviewer |
 | 3 † | an in-progress issue whose branch you're on | `implementkit` |
 | 4 | orphaned uncommitted or unpushed work | `commitkit`, which commits and pushes |
 | 5 | a stash | `gitkit rescue`, or drop it |
@@ -124,13 +124,13 @@ Its ladder, when `gh` is available:
 
 **Rung 0 is numbered zero because it is not really a rung.** It is the one documented override of the finish-first spine — everything below it is the actual ladder, read in order. If rung 0 fires most runs, `critical` has stopped meaning anything, and the real move is `issuekit triage`.
 
-**† fires only when the project actually tracks work in GitHub Issues.** That is a policy fact rather than a capability one, so `gh` answering proves nothing: a repo can have Issues enabled and full of user bug reports while every planned change lives in Linear. statuskit resolves it explicitly — the prompt, then the repo's agent-guide file, then detection, then unknown — and it is the only skill in the collection that does. Seven of these fifteen rungs turn on the answer, which is why rung 8b exists: without it a trackerless project falls past every issue rung and gets crowned nothing.
+**† fires only when the project actually tracks work in GitHub Issues.** That is a policy fact rather than a capability one, so `gh` answering proves nothing: a repo can have Issues enabled and full of user bug reports while every planned change lives in Linear. statuskit resolves it explicitly — the prompt, then the repo's agent-guide file, then detection, then unknown — and it is the only skill in the collection that does. Seven of these sixteen rungs turn on the answer, which is why rung 8b exists: without it a trackerless project falls past every issue rung and gets crowned nothing.
 
 Without `gh` it falls back to a eight-rung git-only ladder over the same shape: uncommitted work, unpushed commits, a stash, an unmerged branch, a doc awaiting review, the newest plan on disk, "start something", then the `CONTEXT.md` check. No repo yet? The move is `plankit`.
 
 ## Phase 1 — Decide
 
-All three are entry points. The one kit upstream of them is [`ideakit`](../../skills/ideakit/SKILL.md), which dispatches an idea's research and validation questions into `researchkit` and `validatekit` from its own ideas repo; otherwise nothing hands off *into* them, and they hand off forward into planning. They split by what kind of answer you're short of: `validatekit` for whether the thing should exist, `researchkit` for which option to pick, `prototypekit` for anything only building will settle.
+All three are entry points. The one kit upstream of them is [`ideakit`](../../skills/ideakit/SKILL.md), which dispatches an idea's research questions into `researchkit` from its own ideas repo; `validatekit` runs only when you invoke it, so for validation you run it and bring the verdict back. A few kits route sideways into them: `researchkit` and `implementkit` send a question only building can settle to `prototypekit`, and `tutorkit` sends a tool decision to `researchkit`. All three hand off forward into planning. They split by what kind of answer you're short of: `validatekit` for whether the thing should exist, `researchkit` for which option to pick, `prototypekit` for anything only building will settle.
 
 ### validatekit — should this exist at all?
 
@@ -177,7 +177,7 @@ It writes no code and files no issues. It also isn't the interrogator — it dra
 Grilled: YYYY-MM-DD
 ```
 
-**That stamp is load-bearing.** `issuekit create` reads it as provenance: a grilled plan produces `ready` and `blocked` issues that are safe to work unattended; an ungrilled one produces `needs-planning` issues instead. Skipping the grill doesn't just cost you rigor, it gates you out of `afkkit`.
+**That stamp is load-bearing.** `issuekit create` reads it as provenance: a grilled plan produces `ready` and `blocked` issues that are safe to work unattended; an ungrilled one produces `needs-planning` issues instead, unless you tell `issuekit` the work is grilled. Skipping the grill doesn't just cost you rigor, it gates you out of `afkkit`.
 
 Started from anything else — a concept, an architecture, a PR — it recaps and asks where the decisions should go. When a round settles a domain term or a hard-to-reverse trade-off, that's [`domainkit`](#domainkit--scribe-the-model)'s cue.
 
@@ -189,7 +189,7 @@ Started from anything else — a concept, an architecture, a PR — it recaps an
 |---|---|
 | `issuekit create` | turn a plan document or a plain description into well-formed issues, one per plan by default |
 | `issuekit start` | take a `ready` or `stacked` issue into its own worktree, run the repo's declared worktree setup, and flip it `in-progress` |
-| `issuekit close` | once its PR has merged, close the issue, unblock what it was holding up, and tear the worktree down |
+| `issuekit close` | once its PR has merged, close the issue, unblock what it was holding up, tear the worktree down, and delete the QA screenshots its plans left in `~/qakit/` |
 | `issuekit sync` | reconcile and repair PR↔issue links after the fact, across the whole tracker |
 | `issuekit triage` | report the tracker's lifecycle, priority, and title gaps and the issues already done, duplicated, or obsolete, then apply the fixes you approve |
 
@@ -207,7 +207,7 @@ Exactly one lifecycle label is active at a time. Two pairs carry most of the mea
 
 The rest: `triage` (filed, not yet assessed), `in-progress` (being worked in a worktree), `in-review` (PR open), `needs-info`, `wontfix`, `duplicate`. A closed issue needs no `done` label — the closed state is the signal. Type lives in the title, never in a label.
 
-There are only two paths to `ready`: a human grilled its decisions settled, or `issuekit sync` promoted it from `blocked` or `stacked` when its prerequisite landed. `stacked` is written by `prkit` when it opens the prerequisite's PR, and repaired by `issuekit sync`; because a stored label can go stale, `issuekit start` re-checks the prerequisite's PR live before it cuts a layer.
+There are only two paths to `ready`: a human grilled its decisions settled, or `issuekit close` or `issuekit sync` promoted it from `blocked` or `stacked` when its prerequisite landed. `stacked` is written by `issuekit create` for a dependent whose prerequisite is already in flight, by `prkit` when it opens the prerequisite's PR, and by `issuekit close` for a dependent whose remaining prerequisites all have open PRs in one chain; `issuekit sync` repairs it; because a stored label can go stale, `issuekit start` re-checks the prerequisite's PR live before it cuts a layer.
 
 Priority is a four-step scale — `critical`, `high`, `medium`, `low` — and **its absence is a real state, not a default.** An unranked issue is unassessed; treating it as `medium` makes it indistinguishable from one somebody actually thought about, which is the entire value of the scale. That absence is what `issuekit triage` hunts for, and what `statuskit` reports rather than silently sorting around.
 
@@ -217,14 +217,14 @@ Priority is a four-step scale — `critical`, `high`, `medium`, `low` — and **
 
 ### implementkit — write the code
 
-[`implementkit`](../../skills/implementkit/SKILL.md) wants an explicit input: a plan file, an issue (`#42`), or a spec in the prompt. It won't go hunting for one. It picks its build mode by precedence, taking the first tier that answers:
+[`implementkit`](../../skills/implementkit/SKILL.md) wants an explicit input: a plan file, an issue (`#42`), a spec in the prompt, or a fix round (review findings or a failing reproduction). It won't go hunting for one, with one exception: on an `issue-<n>-<slug>` branch it takes `#<n>` as the input. It picks one of three build modes, **straight-through**, **tests-after**, or **TDD**, by precedence, taking the first tier that answers:
 
 1. **Your prompt** — an explicit "do this TDD" always wins.
 2. **Agent instructions** — `CLAUDE.md` or equivalent.
 3. **Repo habit** — TDD only when real test infrastructure exists *and* the repo actually ships tests with features. Infra with no habit is not TDD.
-4. **Ask once**, and default to straight-through when nobody's there to answer. TDD is the heavier mode and is never imposed silently.
+4. **Ask once**, and default to straight-through when nobody's there to answer. Both test modes are heavier and are never imposed silently.
 
-It runs the repo's own test and build/typecheck commands as a done-gate, discovered from `package.json`, `Makefile`, `pyproject.toml`, `justfile`, or CI config. Fixing on red is bounded to roughly three attempts, then it stops rather than green-washing.
+It runs the repo's own test and build/typecheck commands as a done-gate. A gate command the repo's agent-guide file declares, such as `make check`, wins; otherwise it discovers the commands from `package.json`, `Makefile`, `pyproject.toml`, `justfile`, or CI config. Each acceptance item ends with evidence or an `unverified` mark. Fixing on red is bounded to roughly three attempts, then it stops rather than green-washing.
 
 It leaves everything **unstaged** and commits nothing. An underspecified input gets bounced back to `grillkit` or `plankit` with the specific gaps named — that's a success, not a failure.
 
@@ -232,17 +232,17 @@ It leaves everything **unstaged** and commits nothing. An underspecified input g
 
 [`uikit`](../../skills/uikit/SKILL.md) is not a step of its own: `implementkit` delegates to it when the work includes a visual surface, so it rides in on the same invocation and keeps no gate of its own. It exists because nothing else in the loop looks at the screen — `reviewkit` reads source, `verifykit` photographs without judging, and `designkit` explicitly refuses to generate.
 
-It works off a precedence ladder — `DESIGN.md`, then the shipped components, then the product's own subject matter, then stack defaults — so taste gets spent only where nothing else constrains the choice. Before writing anything it declares a **design read** in five words: surface, audience, rung, signature, density. That line is the only durable record of why the UI looks the way it does, and it travels through the hand-off into the PR body.
+It works off a precedence ladder — `DESIGN.md`, then the shipped components, then the product's own subject matter, then stack defaults — so taste gets spent only where nothing else constrains the choice. Before writing anything it declares a **design read** in five words: surface, audience, rung, signature, density. That line is the only durable record of why the UI looks the way it does, and `uikit` returns it to the caller in its hand-off.
 
 `uikit audit` is the read-only half, and the one worth knowing about separately: point it at UI that predates the skill and it returns `file:line` findings against a capped catalog of the tells — three equal feature cards, invented metrics, div-built fake dashboards, missing empty states. It writes nothing and routes findings back to `uikit build`.
 
-`uikit mockup` is the third mode. It shows a screen, or up to four options of it, as an image, and writes code only when you ask for code. It takes an image-generation tool when the session has one, and otherwise renders a throwaway HTML file to a PNG with a CLI browser driver. An approved mockup is never promoted to production code. `uikit build` builds the chosen option from scratch.
+`uikit mockup` is the third mode. It shows a screen, or up to four options of it, as an image, and writes code only when you ask for code. It takes an image-generation tool when the session has one. When that path is missing or fails, it names what is missing and asks you to pick another image generator or take a prompt to run elsewhere; an unattended run reports the blocker and stops. It writes HTML only when you ask for code, and that request goes to `uikit build`. An approved mockup is never promoted to production code. `uikit build` builds the chosen option from scratch.
 
 [`motionkit`](../../skills/motionkit/SKILL.md) is the motion half of that seam. `uikit build` decides whether motion fits the design read; motionkit decides how it moves: the curve, the duration, the spring, the properties. It has three modes (`motionkit build`, `motionkit review`, `motionkit perf`) plus a vocabulary lookup for when you can picture the effect but not name it. `uikit audit` still flags extra animation as a tell, and when motionkit is installed it routes that finding to `motionkit review`, which judges whether to keep, change, or remove it. Nothing invokes motionkit automatically; you reach for it by name or by asking about an animation.
 
 ### commitkit — land it in git
 
-[`commitkit`](../../skills/commitkit/SKILL.md) commits **this session's changes** with Conventional Commits messages written from the actual diff. A worktree often carries other agents' work too, so a run touches only the paths the session created, edited, or removed, and leaves every other change exactly as it found it; `commitkit all` takes the whole tree. In a coding session the default is **multiple commits**, one per logical group, and it works autonomously: stages the session's files, groups the work, commits, pushes to `origin` when the push is a fast-forward, and reports a table. It pauses only for genuine ambiguity — half-finished work, secrets, partially staged files. It also asks once on the base branch of a repo that works through issue branches and pull requests: the commits can go on the base branch, on a new `hotfix-*` branch, or on a new `issue-*` branch whose issue it files first. It also stamps a doc `Review: pending` when you commit it for later review, and marks it `Review: done` when you say you reviewed it; `statuskit` reads the stamp.
+[`commitkit`](../../skills/commitkit/SKILL.md) commits **this session's changes** with Conventional Commits messages written from the actual diff. A worktree often carries other agents' work too, so a run touches only the paths the session created, edited, or removed, and leaves every other change exactly as it found it; `commitkit all` takes the whole tree. In a coding session the default is **multiple commits**, one per logical group, and it works autonomously: stages the session's files, groups the work, commits, pushes to `origin` when the push is a fast-forward, and reports a table. It pauses only for genuine ambiguity — half-finished work, a secret, or a change you likely did not mean to commit. A partially staged file is not a question: it commits only the hunks you staged. It also asks once on the base branch of a repo that works through issue branches and pull requests: the commits can go on the base branch, on a new `hotfix-*` branch, or on a new `issue-*` branch whose issue it files first. It also stamps a doc `Review: pending` when you commit it for later review, and marks it `Review: done` when you say you reviewed it; `statuskit` reads the stamp.
 
 The message shape, with a mandatory scope (fallback `repo`) and a required body:
 
@@ -255,7 +255,7 @@ one-line summary of why the change was made
 - reason/change bullet
 ```
 
-It pushes unless you or a calling skill say `no-push`, never force-pushes, and never amends or rewrites history unless you ask. A repo with its own convention in `CONTRIBUTING.md` or an obviously different `git log` style wins over these defaults.
+It pushes unless you or a calling skill say `no-push`, never force-pushes, and never amends or rewrites history unless you ask. The one exception is the first commit of a new repo that GitHub auto-initialized: after one question, it rewords that commit and pushes with `--force-with-lease`. A repo with its own convention in `CONTRIBUTING.md` or an obviously different `git log` style wins over these defaults.
 
 ### reviewkit — check the agent's work
 
@@ -267,12 +267,12 @@ It needs the change's stated intent to run the completeness pass; without one it
 
 Two different jobs, often both:
 
-- **[`verifykit`](../../skills/verifykit/SKILL.md)** drives the feature in a real browser, in three modes. `show` takes screenshots for you to look at now and publishes nothing. `proof` captures screenshots plus a short GIF into `docs/verify/NNNN-verify-<slug>-YYYY-MM-DD/`. `setup` installs the browser driver and readies the publish path. The proof bundle's `proof.md` is a hand-off contract: `prkit` reads it and splices it straight into the PR's Proof section. Add `docs/verify/` to `.gitignore` — the assets publish to a hidden git ref instead, so a normal clone never fetches them. Frontend changes only, and it degrades honestly: no browser automation available means a manual capture recipe, not faked proof.
+- **[`verifykit`](../../skills/verifykit/SKILL.md)** drives the feature in a real browser, in three modes. `show` takes screenshots for you to look at now and publishes nothing. `proof` captures screenshots plus a short GIF into `docs/verify/NNNN-verify-<slug>-YYYY-MM-DD/`. `setup` installs the browser driver and readies the publish path. The proof bundle's `proof.md` is a hand-off contract: `prkit` reads it and splices it straight into the PR's Proof section when the bundle is fresh, and embeds nothing from a bundle marked `dirty: yes` or older than the last code change. Add `docs/verify/` to `.gitignore` — the assets publish to a hidden git ref instead, so a normal clone never fetches them. Frontend changes only, and it degrades honestly: no browser automation available means a manual capture recipe, not faked proof.
 - **[`qakit`](../../skills/qakit/SKILL.md)** writes a manual test plan for a human to run, grounded in the diff, at `docs/qa/NNNN-qa-<slug>-YYYY-MM-DD.md`. It walks eleven dimensions (happy path, edges, negative, regression, security, data, concurrency, compatibility, accessibility, performance, UX), tags each case by priority, and splits the work honestly: it runs the automated checks itself and records the real output, and leaves only genuine human-judgment steps in the manual list. It won't mark a manual case passed on your behalf. When the change renders data, it also mocks each list request with worst-case values (long names, unbroken emails, 0 and 1 items, missing fields), reloads the screen, and records each break as a ❌ with what the page showed. Nothing is written to the repo; `reviewkit` holds the static half, and `afkkit`'s Fix step fixes the breaks.
 
 ### wikikit — keep the reader docs true
 
-`wikikit update` is the docs half of the same change. It resolves the working tree first and the branch diff otherwise, maps the changed paths to affected pages through a per-set manifest at `<doc home>/.wikimap.yaml`, and **states which pages it will touch and which it is deliberately leaving alone before it edits anything**. Edits to existing pages go straight in; new pages and deletions are consent-gated. Every page it writes carries a stamp — `` _Verified against `main`@`a1b2c3d` on 2026-08-06._ `` — which is what makes the audit cheap later. This page is one of them; [`wikikit`](../../skills/wikikit/SKILL.md) has the other modes: `init`, `audit`, and an opt-in `publish`.
+`wikikit update` is the docs half of the same change. It resolves the working tree first and the branch diff otherwise, maps the changed paths to affected pages through a per-set manifest at `<doc home>/.wikimap.yaml`, and **states which pages it will touch and which it is deliberately leaving alone before it edits anything**. Edits to existing pages go straight in; new pages and deletions are consent-gated. A page it has verified end to end carries a stamp — `` _Verified against `main`@`a1b2c3d` on 2026-08-06._ `` — which is what makes the audit cheap later. A page where it checked only the claims the change moved keeps its old stamp, an adopted page gets none in `update`, and on a feature branch it stamps nothing and lists the pages due a stamp after merge. This page is one of them; [`wikikit`](../../skills/wikikit/SKILL.md) has the other modes: `init`, `audit`, and an opt-in `publish`.
 
 The rule underneath all of them: **a feature it cannot find in code does not get documented.** Commands come from the real manifest, and a fixed allowlist of side-effect-free probes (`--help`, `--version`, `make -n`, script listings) runs after one consent ask. It never installs, builds, migrates, or deploys to check a claim.
 
@@ -305,9 +305,9 @@ Name a PR without an action and it assumes `start`, because setting a PR up is r
 
 ### issuekit close — reconcile the tracker
 
-After the merge, `issuekit close` is one action that closes the issue, unblocks dependents, and tears the worktree down through `gitkit`. It requires proof the PR merged — a merged PR is required, not assumed. `mergekit` hands off here rather than doing any of it itself.
+After the merge, `issuekit close` is one action that closes the issue, unblocks dependents, and tears the worktree down through `gitkit`. It requires proof the PR merged — a merged PR is required, not assumed. `mergekit close` runs it for you, then runs `issuekit sync`, and then removes the PR's own worktree and local branch through `gitkit`. You run `issuekit close` by hand only for a PR merged outside `mergekit`.
 
-If the tracker has drifted more broadly — several merged PRs whose issues are still open — use `issuekit sync` instead, which sweeps everything and touches no worktree.
+If the tracker has drifted more broadly — several PRs merged elsewhere whose issues are still open — run `issuekit sync`, which sweeps everything and touches no worktree.
 
 ### releasekit — turn merged work into a version
 
@@ -323,7 +323,7 @@ Two rules surprise people, so the preview states both in words. On `0.x`, a brea
 
 ## The layers underneath
 
-Three kits the phases call into rather than sit beside. You rarely invoke them by name, and if you find any of their rules restated inside another skill, that's a bug.
+Three kits the phases call into rather than sit beside. Other kits call `gitkit` and `domainkit` for you; `repokit` runs only when you invoke it by name, and other kits point you at it. If you find any of their rules restated inside another skill, that's a bug.
 
 ### repokit — provision the ground first
 
@@ -331,7 +331,7 @@ Run [`repokit`](../../skills/repokit/SKILL.md) once per repo, before the loop:
 
 - `repokit labels` — creates and reconciles fifteen labels: the ten lifecycle states and the four priority steps that `issuekit` reads, plus the `ai-review` automation label that asks a repo's AI review tooling to look at a PR, each with its canonical name, color, and description. Re-run safe: missing ones get created, drifted ones get offered an update, matching ones are left alone, and your own non-canonical labels are never touched.
 - `repokit about` — infers a one-line About description and topics from the repo's own contents.
-- `repokit setup` — brings a new repo up to convention: the house settings (merge-commit-only, delete-branch-on-merge), the baseline files (LICENSE, README, `.gitignore`, `AGENTS.md`), then `about` and `labels`, all on defaults with no questions. `gh repo create` stays with you.
+- `repokit setup` — brings a new repo up to convention: the house settings (merge-commit-only, delete-branch-on-merge), the baseline files (LICENSE, README, `.gitignore`, `AGENTS.md`, and a `.claude/CLAUDE.md` that points at `AGENTS.md`), then `about` and `labels`, all on defaults with no questions. `gh repo create` stays with you.
 - `repokit docs` — renames older `docs/` artifacts to carry a `NNNN-` serial in creation order. It needs no GitHub remote and never commits.
 
 The lifecycle and priority maps are a shared contract with `issuekit`: `repokit` writes them, `issuekit` reads them. Both skills carry those tables, and they have to stay aligned on names, colors, and meanings.
@@ -342,11 +342,11 @@ The lifecycle and priority maps are a shared contract with `issuekit`: `repokit`
 
 - **Where a worktree lives** — `$WORKTREE_ROOT/<repo-basename>/<local-branch-name>`, defaulting to `~/worktrees`, always outside the repo. Slashes in a branch name flatten to dashes. A branch has at most one worktree, and lookup is by branch through git, never by guessing at a path.
 - **What a branch is called** — `issue-<n>-<slug>` for tracker work, `hotfix-<slug>` for an urgent fix or a quick change that skips the issue and goes straight to the deploy branch, `pr-<n>-<slug>` only for a fork PR that has no local branch yet, and anything the repo already uses otherwise.
-- **The base ref** — resolved through a ladder starting at `gh repo view --json defaultBranchRef`. Never assumed to be `main`.
+- **The base ref** — resolved through a ladder that starts at the branch's recorded `gh-merge-base` (which `hotfix` sets) and then asks `gh repo view --json defaultBranchRef`. Never assumed to be `main`.
 - **How a worktree gets ready** — the repo declares `setup:`, `update:`, `teardown:`, and `watch:` blocks in a `## Worktree setup` section of its `AGENTS.md`. `prepare` runs them (or only the lockfile install when the repo declares none), re-runs when a watched path changes, and runs the teardown, such as a drop of the worktree's database, before a removal. gitkit names no database and picks no command of its own.
 - **Rebase or merge** — rebase to sync a feature branch with its base, published or not. Merging the base in is an exception needing a stated reason and your consent, and it commits as `chore(repo): sync with origin <base>`, never git's default subject. A sync rebases and pushes with `--force-with-lease` straight through, published or not, and reports how many review threads it outdated. It stops to ask only on a dirty tree, a conflict that needs a ruling, a failed gate, or a rejected lease.
 
-Those five facts are what the other kits borrow. Seven modes act on them: `worktree` (create, adopt, look up, remove), `prepare` (run the declared setup, and the teardown before a removal), `sync` (rebase onto the latest base and force-push with a lease), `clean` (sweep the merged worktrees and branches away, one confirmation each), `rescue` (find work that looks lost and restore it onto a new branch), `hotfix` (cut a fix or a quick change from the deploy branch with no issue, and backport it after the merge), and `stack`.
+Those five facts are what the other kits borrow. Seven modes act on them: `worktree` (create, adopt, look up, list, remove), `prepare` (run the declared setup, and the teardown before a removal), `sync` (rebase onto the latest base and force-push with a lease), `clean` (sweep the merged worktrees and branches away, one confirmation each), `rescue` (find work that looks lost and restore it onto a new branch), `hotfix` (cut a fix or a quick change from the deploy branch with no issue, and backport it after the merge), and `stack`.
 
 Invoke it directly for housekeeping: "spin up a worktree for this", "where's the worktree for #42", "set up this worktree", "tear down this worktree", "start a hotfix for the login crash", "clean up my merged worktrees", "I lost a commit".
 
@@ -367,11 +367,11 @@ It has three modes:
 
 [`afkkit`](../../skills/afkkit/SKILL.md) runs the middle of the loop with nobody at the keyboard. It adds no worktree, tracker, or PR behavior of its own; it **sequences** the steps: start the issue, spec gate, implement (committing through `commitkit` with `no-push` at every phase boundary), QA plan, one acceptance check, fix, open the PR, hand off. It owns exactly one thing the others don't: the decision policy. Think of it as the autonomous sibling of `statuskit`: `statuskit` tells you what to do next, `afkkit` does the next several things and decides on your behalf where a human would normally be asked.
 
-**It runs in one warm session.** The whole issue, from start to PR, stays in the session you invoke it in, so no step rediscovers what an earlier one read. That shape came from the history: the old one-subagent-per-step conductor took about 87 minutes on its one recorded run, and the same chain pasted by hand into one session took a median of 21. The run makes one dispatch of its own, the acceptance check, which gets a fresh context on purpose: a reviewer that shares the builder's transcript shares its blind spots. A batch gives each issue its own agent.
+**It runs in one warm session.** The whole issue, from start to PR, stays in the session you invoke it in, so no step rediscovers what an earlier one read. That shape came from the history: the old one-subagent-per-step conductor took about 87 minutes on its one recorded run, and the same chain pasted by hand into one session took a median of 21. The run makes two kinds of dispatch of its own, the invariant check after each phase group and the acceptance check, and each gets a fresh context on purpose: a reviewer that shares the builder's transcript shares its blind spots. A batch gives each issue its own agent.
 
-**It gets its own worktree.** `afkkit` calls `issuekit start` as its first step and runs every later step against the path that comes back, so you run it from anywhere — no `cd` first. The `ready` guard is still the safety property and is untouched by this: the human judgment lives in the *label*, earned at the grill, and nothing that calls `start` can award it. Label writes run without a prompt, and the exemption belongs to the kit that owns the mutation rather than to the caller — `issuekit start`'s `ready` → `in-progress` flip, and `prkit`'s advance to `in-review`. Nothing outside the label namespaces widens.
+**It gets its own worktree.** `afkkit` calls `issuekit start` as its first step and runs every later step against the path that comes back, so you run it from the main checkout, in the session you are already in — no `cd` into the worktree. The `ready` guard is still the safety property and is untouched by this: the human judgment lives in the *label*, earned at the grill, and nothing that calls `start` can award it. Label writes run without a prompt, and the exemption belongs to the kit that owns the mutation rather than to the caller — `issuekit start`'s `ready` → `in-progress` flip, and `prkit`'s advance to `in-review`. Nothing outside the label namespaces widens.
 
-Invoke it per issue (`afkkit 42`) or as a batch (`afkkit all`, which drains the `ready` queue sequentially, starting each issue just in time). A batch prints the queue and waits for one OK before it begins; a single issue doesn't ask, because naming the number is the intent.
+Invoke it per issue (`afkkit 42`, which also takes a named `stacked` or `in-progress` issue) or as a batch (`afkkit all`, which drains the `ready` queue sequentially, starting each issue just in time). A batch prints the queue and waits for one OK before it begins, unless you start it as `afkkit all yes`; a single issue doesn't ask, because naming the number is the intent.
 
 A hotfix runs without an issue: `afkkit hotfix "<spec>"`. The spec you type is the issue. It names the symptom and at least one result a check can observe. The worktree comes from `gitkit hotfix`, so the branch is `hotfix-<slug>` and the PR targets the branch production deploys from. Nothing writes a label, and the PR body carries the spec. After the merge, `gitkit hotfix` backport moves the fix onto any branch the repo's hotfix flow lists.
 
@@ -382,7 +382,7 @@ The span **starts** at a `ready` issue and **ends** at an open PR. It does not p
 Invoked on demand, from wherever you already are. None of them is a step in the loop, and none is reached by finishing the row above.
 
 - **[`debugkit`](../../skills/debugkit/SKILL.md)** — the one kit whose input is a *symptom* rather than intent. Reproduce, isolate, hypothesize, prove, report, behind two gates that do the real work: **no reproduction, no diagnosis**, and the **on/off test** — you have the cause only when you can make the symptom appear and disappear by toggling it. It **diagnoses and never fixes**, reverting every probe it made, and hands a proven cause to `implementkit` as a failing reproduction.
-- **[`dbkit`](../../skills/dbkit/SKILL.md)** is the data layer's kit, in four modes. `dbkit design` models the schema and generates the migration through the project's own tool, `dbkit migrate` writes a migration or checks one for the lock each statement takes, `dbkit tune` reads a slow query's plan, and `dbkit audit` sweeps the schema and its migration history into one ranked report. It never applies a migration and connects only to a host it has named first. Three kits route into it when it is installed: `debugkit` hands over a proven cause that turns out to be a query to `dbkit tune`, `reviewkit` names `dbkit migrate` check when a diff carries a migration file, and `plankit` offers `dbkit design` when a plan has a `Migration and rollback` section. Going out, a fix that `dbkit tune` or `dbkit audit` proposes ships through `dbkit migrate` write when it is a schema change, and through `implementkit` when it is code.
+- **[`dbkit`](../../skills/dbkit/SKILL.md)** is the data layer's kit, in four modes. `dbkit design` models the schema and generates the migration through the project's own tool, `dbkit migrate` writes a migration or checks one for the lock each statement takes, `dbkit tune` reads a slow query's plan, and `dbkit audit` sweeps the schema and its migration history into one ranked report. It never applies a migration and connects only to a host it has named first. Three kits route into it when it is installed: `debugkit` hands over a proven cause that turns out to be a query to `dbkit tune`, `reviewkit` names `dbkit migrate` check when a diff carries a migration file, and `plankit` offers `dbkit design` when a plan has a `Migration and rollback` section. Going out, a fix that `dbkit tune` or `dbkit audit` proposes ships through `dbkit migrate` write when it is a schema change, and, from `dbkit audit`, through `implementkit` when it is code.
 - **[`testkit`](../../skills/testkit/SKILL.md)** — the one kit whose input is *working code nobody can safely change*. Every other test-adjacent kit assumes a suite already exists: `implementkit` covers only new work, `qakit` writes plans a human runs, `debugkit` produces exactly one failing test as a reproduction. `testkit audit` ranks the untested surface and crowns one slice into a ledger at `docs/tests/NNNN-testplan-<repo>-YYYY-MM-DD.md`; `testkit cover` stands up a runner if there is none and writes the tests. Its real rule is the **failure gate** — a test is kept only after it was watched to fail, so the suite is one that would catch a regression rather than a directory of green checkmarks. It never fixes the code and never restructures it; a contradiction routes to `debugkit`, a testability blocker to `refactorkit`.
 - **[`refactorkit`](../../skills/refactorkit/SKILL.md)** — surveys a codebase you already have for the structural change worth making, and crowns one. It looks for a closed set of four frictions and gates every candidate on two questions: does removing it *concentrate* complexity rather than relocate it, and can the behavior be tested through the new interface alone. It **proposes and never edits** — `Edit` isn't in its tool set — and the crowned candidate goes to `plankit` to become a phased plan, then to a grilling.
 - **[`designkit`](../../skills/designkit/SKILL.md)** — the design-system counterpart to `wikikit`, keeping a second in-repo contract true to the code. It writes `DESIGN.md` at the repo root, in the open Google Labs format that pairs machine-readable tokens with the rationale in prose, because that's where DESIGN.md-aware tools look. **Every token must be a value that already appears in your codebase**: clustering forty near-identical greys into a scale is derivation, picking a nicer neighboring hex is invention. It **generates no UI** — that's `uikit`, which reads `DESIGN.md` and never writes it.
@@ -390,15 +390,15 @@ Invoked on demand, from wherever you already are. None of them is a step in the 
 - **[`handoffkit`](../../skills/handoffkit/SKILL.md)** — compacts the session into `docs/handoffs/NNNN-handoff-<slug>-YYYY-MM-DD.md` for a cold pickup: goal, state, next steps, key files, decisions, blockers, how to verify. It links to specs and plans by path rather than pasting them. You must invoke it explicitly; auto-triggering is disabled in its frontmatter so a compaction never fires mid-work.
 - **[`humankit`](../../skills/humankit/SKILL.md)** — strips AI-writing tells from prose. Rewrites by default; ask for a diagnosis only and it just reports the tells. Give it a sample of your own writing and it matches your patterns instead of a generic "good writing" default — a sample outranks every style rule it carries.
 - **[`retrokit`](../../skills/retrokit/SKILL.md)** — the one kit whose input is a *finished session*. You run it after a session that was harder than it should have been. It has the session log digested by a subagent, finds the friction moments, and traces each one to a gap in the environment: a missing check, a missing pointer, a no-op instruction, or a skill defect. Every candidate quotes the moment it comes from, so a candidate with no quote is dropped and an empty report is a real result. It saves a ranked report to `docs/retros/NNNN-retro-<slug>-YYYY-MM-DD.md` and **changes nothing else**. Each fix routes to its owner: a skill defect to `skillkit`, a check or a pointer to `implementkit`, a term to `domainkit`, a stale doc to `wikikit`. A judgement-call rule lands in `CODING_STANDARDS.md`, which `reviewkit` reads, so the always-loaded agent guide stays a set of pointers. `retrokit all` reads a session from any repo on the box, and the report still lands in the repo you run it in.
-- **[`skillkit`](../../skills/skillkit/SKILL.md)** — authors a new skill in this collection from scratch: naming, drafting, live testing, publishing. It hands you a commit message rather than committing. [Add a new skill](./how-to/add-a-new-skill.md) is the same path by hand.
-- **[`ideakit`](../../skills/ideakit/SKILL.md)** — the loop's upstream. It keeps one ideas repo at `~/ideas`, a folder per idea plus a jotpad for the thoughts that have none, and thinks about exactly one idea at a time across sessions. Eight modes run from `jot` to `close`; `session` is the one that thinks, and nothing lands on disk until you ask, because the discussion is the deliverable. It dispatches an idea's research and validation questions to `researchkit` and `validatekit`, folds the answers you keep back into that idea's own log, and an idea settled enough to shape work leaves through `plankit` in the project repo, which is where it joins the map above.
+- **[`skillkit`](../../skills/skillkit/SKILL.md)** — authors a new skill in this collection from scratch: naming, drafting, trigger cases, live testing, publishing. It also re-checks an existing skill after you change it. It hands you a commit message rather than committing. [Add a new skill](./how-to/add-a-new-skill.md) is the same path by hand.
+- **[`ideakit`](../../skills/ideakit/SKILL.md)** — the loop's upstream. It keeps one ideas repo at `~/ideas`, a folder per idea plus a jotpad for the thoughts that have none, and thinks about exactly one idea at a time across sessions. Eight modes run from `jot` to `close`; `session` is the one that thinks, and nothing lands on disk until you ask, because the discussion is the deliverable. It dispatches an idea's research questions to `researchkit`, hands validation to you to run in `validatekit`, folds the answers you keep back into that idea's own log, and an idea settled enough to shape work leaves through `plankit` in the project repo, which is where it joins the map above.
 - **[`namekit`](../../skills/namekit/SKILL.md)** — names a project to a naming convention you already use, then proves the name free before you commit to it. `generate` interviews, resolves the convention, and shows a ranked shortlist of twelve; you pick two or three and only those get probed against the domain, npm, and GitHub namespaces. `check` probes names you already have. It names the thing and stops: no logo, no tagline, and it never registers anything. A free name routes to `repokit` for the new repo's metadata, and a name that came out of an idea session routes the decision back into `ideakit`'s log.
 - **[`tutorkit`](../../skills/tutorkit/SKILL.md)** — the only kit that targets the person rather than the repo. Every other skill assumes you already know the thing and makes you faster at it; this one is for ending up knowing it. State lives in a separate learning repo at `~/learning`, so it writes nothing into the project you're working in. Two devices carry it: **predict before you explain**, because a wrong prediction names the broken mental model that's blocking the correct one, and an **explain-back gate** that keeps a lesson open until you restate the concept yourself. It doesn't route into the loop; the only sideways moves are to `researchkit` when the question turns out to be a tool decision, and to `prototypekit` when the honest answer is to go build the thing.
 - **[`seokit`](../../skills/seokit/SKILL.md)** — the one kit whose input is a URL rather than the repo. `audit` checks one page, `crawl` sweeps a site, and both write a dated report to `docs/seo/NNNN-seo-<slug>-YYYY-MM-DD.md` with every finding backed by evidence from the fetched page. It targets a local server inside the site's repository first, so a gap gets caught before deploy instead of after the next crawl, and it stops to offer a production build when the URL turns out to be a hot-reload dev server. Each run writes a new report and the next one diffs against it, which is how it answers "did my fixes land". It reports and plans; the fixes route to `implementkit`.
 
 ## Three traps worth internalizing
 
-**The grill stamp gates unattended work.** No `Grilled: YYYY-MM-DD` on the plan means `issuekit create` files everything as `needs-planning`, which means `issuekit start` refuses it, which means `afkkit` can't touch it. That's the chain working as designed, not a bug — but it surprises people who skip the grill.
+**The grill stamp gates unattended work.** No `Grilled: YYYY-MM-DD` on the plan, and no word from you that the work is grilled, means `issuekit create` files everything as `needs-planning`, which means `issuekit start` refuses it, which means `afkkit` can't touch it. That's the chain working as designed, not a bug — but it surprises people who skip the grill.
 
 **A grilled issue can still need a person.** A phase marked `Attended:` (a design pick, a mockup approval) gets decided by `afkkit` itself, and an outward action the issue body does not approve, such as filing follow-up issues, becomes a line in the PR body instead. You see both in the PR's decisions section, after the work is built. If you want to make those calls yourself, settle them upstream: `plankit` marks attended phases and puts them first, and `grillkit`'s build-stop round settles each one or records the approval in the plan.
 
@@ -421,7 +421,7 @@ issuekit start 42                   # → gitkit worktree + setup, ready → in-
 /implementkit #42                   # → unstaged, tests + build green
 /commitkit                          # → grouped conventional commits, pushed
 /reviewkit                          # → four passes over the branch diff
-/verifykit                          # → docs/verify/... proof bundle (frontend)
+/verifykit proof                    # → docs/verify/... proof bundle (frontend)
 /qakit                              # → docs/qa/0001-qa-<slug>-2026-08-03.md
 /prkit                              # → PR open, issue → in-review
 
@@ -435,8 +435,7 @@ gitkit hotfix login crash on refresh # → hotfix-* worktree off the deploy bran
 # Landing it
 mergekit list
 mergekit start 34                   # → worktree + review pack + run command
-mergekit close 34                   # → merge commit, on your say-so
-issuekit close 42                   # → close, unblock dependents, tear down
+mergekit close 34                   # → merge commit on your say-so, then issuekit close + sync
 ```
 
-_Verified against `main`@`fb4b4c1` on 2026-08-29._
+_Verified against `main`@`8f90290` on 2026-12-13._
