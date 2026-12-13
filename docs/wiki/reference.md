@@ -97,6 +97,7 @@ Per skill:
 | Every intra-doc `](#anchor)` resolves to a real heading, in `SKILL.md` and every satellite | error |
 | No number-based `step N`, `step-N`, or `§N` reference, in `SKILL.md` and every satellite | warning |
 | Every relative pointer resolves inside the skill directory, from the root and from every satellite | error |
+| A `When this fires` or `When to use` section quotes fewer than three trigger phrases, in `SKILL.md` and every `modes/*.md` | warning |
 
 Full runs only (skipped when skill names are passed):
 
@@ -164,8 +165,9 @@ Every kit that writes an artifact states this rule itself, so a fresh repo gets 
 | Status snapshot | `docs/status/NNNN-status-<repo-slug>-YYYY-MM-DD.md` — gitignored scratch | `statuskit` |
 | Test plan | `docs/tests/NNNN-testplan-<repo>-YYYY-MM-DD.md` — one per repository | `testkit` |
 | Names | `docs/names/NNNN-names-<slug>-YYYY-MM-DD.md` — only on request | `namekit` |
+| Retrospective | `docs/retros/NNNN-retro-<slug>-YYYY-MM-DD.md` — one per session | `retrokit` |
 
-Same subject means update in place, never a second file. `seokit` is the one exception: each audit is a dated snapshot, and its next run diffs against the latest one. Two distinct artifacts never collide, because each takes the next serial. The next serial is counted across every local worktree and `origin/HEAD`, not one checkout, because two parallel worktrees that each looked only at their own directory used to take the same number. An ADR's serial is its decision number. `docs/wiki/` and other reader-facing pages stay unnumbered.
+Same subject means update in place, never a second file. `seokit` is the one exception: each audit is a dated snapshot, and its next run diffs against the latest one. Two distinct artifacts never collide, because each takes the next serial. The next serial is counted across every local worktree and `origin/<default branch>`, not one checkout, because two parallel worktrees that each looked only at their own directory used to take the same number. The origin source is skipped when the repo is offline, has no remote, or gitignores the artifact directory, since a gitignored directory never reaches a branch. An ADR's serial is its decision number. `docs/wiki/` and other reader-facing pages stay unnumbered.
 
 ## Gitignored paths
 
@@ -180,4 +182,4 @@ Same subject means update in place, never a second file. `seokit` is the one exc
 
 `.github/workflows/lint.yml` runs on pushes to `main` and on every pull request. One job on `ubuntu-latest`: `actions/checkout@v4`, then `make lint`, then `make security`.
 
-_Verified against `main`@`e7a6a61` on 2026-10-20._
+_Verified against `main`@`8f90290` on 2026-12-13._

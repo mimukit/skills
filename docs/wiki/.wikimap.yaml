@@ -8,7 +8,7 @@ pages:
 
   # Two audiences, split in half: installing from skills.sh (documented by the
   # README's install surface) and working on the repo (documented by the scripts).
-  # It quotes the skill count in five places, so it depends on the skill set too.
+  # Its `make list` sample quotes the skill count, so it depends on the skill set too.
   - path: getting-started.md
     mode: tutorial
     documents: [README.md, Makefile, scripts/lib.sh, scripts/link.sh, scripts/unlink.sh, scripts/list.sh, skills/*/SKILL.md]

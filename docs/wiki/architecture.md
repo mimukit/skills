@@ -20,9 +20,9 @@ The frontmatter carries the contract:
 
 ### Satellites, for a skill whose modes are skipped
 
-A skill that runs one mode per invocation makes the agent read the other modes for nothing. Seventeen skills ship a satellite file. `SKILL.md` keeps mode selection, the guards, and the vocabulary every mode shares, then points at one file per mode: `` mode `close` → read [modes/close.md](modes/close.md), then follow it ``. A satellite assumes the root is loaded, never repeats it, and carries the hand-off for the mode body it closes.
+A skill that runs one mode per invocation makes the agent read the other modes for nothing. Nineteen skills ship a satellite file. `SKILL.md` keeps mode selection, the guards, and the vocabulary every mode shares, then points at one file per mode: `` mode `close` → read [modes/close.md](modes/close.md), then follow it ``. A satellite assumes the root is loaded, never repeats it, and carries the hand-off for the mode body it closes.
 
-The gate is the branch and never raw size. `afkkit` walks its whole body on every run, so a split would only add reads, and it stays one file whatever it weighs. Thirteen skills use the `modes/` shape: `dbkit`, `domainkit`, `ideakit`, `issuekit`, `mergekit`, `motionkit`, `promptkit`, `repokit`, `seokit`, `tutorkit`, `uikit`, `verifykit`, and `wikikit`. Other satellites disclose one heavy branch to a flat sibling or a directory: `gitkit/clean.md`, `gitkit/container.md`, `gitkit/hotfix.md`, `gitkit/prepare.md`, `gitkit/rescue.md`, and `gitkit/stacks.md`; `promptkit/worked-example.md`; `qakit/db.md` and `qakit/worst.md`; `statuskit/declaration.md`; `uikit/stack.md` and `uikit/mobile.md`; `motionkit/recipes.md` and `motionkit/vocabulary.md`; `dbkit/orms.md` and `dbkit/engines/`; `seokit/references/`; and an `evals/triggers.md` in `dbkit`, `motionkit`, and `seokit`.
+The gate is the branch and never raw size. `afkkit` walks its whole body on every issue run, so that body stays in `SKILL.md` whatever it weighs; only its hotfix branch, which an issue run skips, moves out to `afkkit/hotfix.md`. Thirteen skills use the `modes/` shape: `dbkit`, `domainkit`, `ideakit`, `issuekit`, `mergekit`, `motionkit`, `promptkit`, `repokit`, `seokit`, `tutorkit`, `uikit`, `verifykit`, and `wikikit`. Other satellites disclose one heavy branch to a flat sibling or a directory: `afkkit/hotfix.md`; `gitkit/clean.md`, `gitkit/container.md`, `gitkit/hotfix.md`, `gitkit/prepare.md`, `gitkit/rescue.md`, and `gitkit/stacks.md`; `promptkit/worked-example.md`; `qakit/db.md` and `qakit/worst.md`; `statuskit/declaration.md`; `uikit/stack.md`, `uikit/mobile.md`, and `uikit/mockup-gist.md`; `motionkit/recipes.md` and `motionkit/vocabulary.md`; `dbkit/orms.md`, `dbkit/tenancy.md`, and `dbkit/engines/`; and `seokit/references/`. Eight skills also keep their trigger cases in `evals/triggers.md`: `afkkit`, `dbkit`, `issuekit`, `mergekit`, `motionkit`, `plankit`, `retrokit`, and `seokit`. `plankit` and `retrokit` ship no other satellite.
 
 Satellites ship with the skill on install, so `make lint` holds them to the root's reference-integrity checks and resolves every relative pointer from the file that wrote it.
 
@@ -35,7 +35,7 @@ Satellites ship with the skill on install, so `make lint` holds them to the root
 
 The split exists because internal skills would otherwise pollute the public surface. A skill in `.agents/skills/` is always on inside this repo, needs no dev link, and stays out of the `skills/`-based lint, list, and skills.sh machinery by design.
 
-`.agents/skills/` does not exist yet, because no skill has needed it yet. All 35 skills live in `skills/`, and every one is `metadata.internal: false`.
+`.agents/skills/` does not exist yet, because no skill has needed it yet. All 36 skills live in `skills/`, and every one is `metadata.internal: false`.
 
 **`internal: true` is effectively unpublished.** skills.sh honors the field natively and hides such skills from discovery — they install only when someone sets `INSTALL_INTERNAL_SKILLS=1`. That's why the marker is a lint *error* rather than a warning: an undeclared skill has undefined publication behavior.
 
@@ -74,7 +74,7 @@ Two scripts, both surfaced through the `Makefile` and both run in CI by `.github
 
 ### `make lint`
 
-Per skill, it checks frontmatter validity — `SKILL.md` exists with frontmatter, `name` matches the directory and fits the `kit` pattern, `description` carries a "Use when" trigger within its first 300 characters and stays under the 1,024-character Agent Skills limit, `license` is present, `metadata.internal` is declared as a boolean, and a description avoids "proactively" when the skill sets `disable-model-invocation: true` (a warning) — and then four more things:
+Per skill, it checks frontmatter validity — `SKILL.md` exists with frontmatter, `name` matches the directory and fits the `kit` pattern, `description` carries a "Use when" trigger within its first 300 characters and stays under the 1,024-character Agent Skills limit, `license` is present, `metadata.internal` is declared as a boolean, and a description avoids "proactively" when the skill sets `disable-model-invocation: true` (a warning) — and then five more things:
 
 **A declared tool surface.** `allowed-tools` is a warning rather than an error, because a skill can have a defensible reason to inherit everything. The escape hatch is `TOOLS_EXEMPT` in the script, currently empty, and joining it means writing the reason into the skill's own Notes. The field is load-bearing here rather than decorative: `researchkit` withholds Bash precisely so a host that honors the declaration cannot run a spike instead of reading sources. An undeclared surface should be a decision somebody made, not one nobody noticed. Two further warnings compare the declaration with the body: a skill that grants `Task` or `Agent` but never dispatches a subagent, and a skill that numbers `NNNN` artifacts but grants neither `Bash` nor `Glob`, so it has no way to list the directory and find the next serial.
 
@@ -83,6 +83,8 @@ Per skill, it checks frontmatter validity — `SKILL.md` exists with frontmatter
 **Pointer resolution.** Every relative link, in the root and in each satellite, has to resolve on disk from the directory of the file that wrote it. This is what makes the split shape safe: a root that points at a mode file it never created is a skill that dead-ends mid-run, and the failure only shows up in the one mode nobody tested. The portability check treats the two directions differently on purpose — `](../…)` in a `SKILL.md` escapes the skill directory and breaks once installed, while the same pointer in a satellite is just the satellite reaching its own root.
 
 **A closing hand-off section.** Every skill is required to end by recapping what it did and naming the next move. A split skill passes when the root carries that section or when every one of its `modes/*.md` does, because a per-mode hand-off belongs beside the mode body. Lint verifies that the section exists and that it names a next move or says there is none; whether the move is the right one is a review judgment. No skill is exempt: `HANDOFF_EXEMPT` in the script is empty.
+
+**No trigger list in the body.** A `## When this fires` or `## When to use` section that quotes three or more phrases repeats the `description`, which already carries the triggers and is the only part that loads before the skill fires. Lint warns on it in the root and in every `modes/*.md`. Routing rules in the same section stay, because they carry no quoted phrases.
 
 Full runs add four cross-file checks that a per-skill run (`make lint name=<skill>`) deliberately skips:
 
@@ -112,11 +114,11 @@ That inverts the usual dependency. Because the directory reads the repo directly
 | Path | Kind | Tracked |
 |------|------|---------|
 | `docs/wiki/` | reader documentation — this set | yes |
-| `docs/plans/`, `docs/research/`, and `docs/reviews/` today, joined by `docs/qa/`, `docs/handoffs/`, `docs/debug/`, `docs/refactor/`, `docs/prompts/`, `docs/validation/`, `docs/names/`, `docs/seo/`, `docs/adr/` as skills write them | process artifacts written for a maintainer mid-flow; they expire | yes |
+| `docs/plans/`, `docs/research/`, and `docs/reviews/` today, joined by `docs/qa/`, `docs/handoffs/`, `docs/debug/`, `docs/refactor/`, `docs/prompts/`, `docs/validation/`, `docs/names/`, `docs/seo/`, `docs/retros/`, `docs/adr/` as skills write them | process artifacts written for a maintainer mid-flow; they expire | yes |
 | `docs/status/`, `docs/tests/`, `docs/verify/` | disposable scratch output | no — gitignored |
 
 Process artifacts record what was decided at a moment in time and are never read as sources of truth for reader documentation. A plan that describes a skill's intended design may have been superseded by the skill itself.
 
 Artifacts are named `NNNN-<type>-<slug>-YYYY-MM-DD.md`. `NNNN` is a zero-padded serial counted per directory, and the date is the **creation** date. Both stay fixed when the file is edited.
 
-_Verified against `main`@`521d7ae` on 2026-11-11._
+_Verified against `main`@`8f90290` on 2026-12-13._

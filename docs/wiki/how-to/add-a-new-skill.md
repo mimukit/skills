@@ -58,7 +58,7 @@ Full conventions are in [AGENTS.md](../../../AGENTS.md). Three shape every body,
 - **Never cross-reference a step by number.** `see step 4` binds to a step's *position*, so inserting a step silently makes it point at the wrong one — and nothing can detect a stale-but-valid number. Link to the heading instead: `see [Group the work](#4-group-the-work)`. For a step with no heading, name the action in prose.
 - **Close with `## Hand off`** — what changed, where it landed, and the single best next move. Crown one next move rather than listing five; route to the next kit by name without invoking it, and always give the plain fallback ("open a PR with **prkit**, otherwise `gh pr create`") since a public skill often lands in a repo that has none of the others.
 
-Lint warns on a step-number reference and on a missing or routeless hand-off; it does not check wrapping. Two more decide whether the skill runs the same way twice, and nothing but review will catch them.
+Lint warns on a step-number reference and on a missing or routeless hand-off; it does not check wrapping. It also warns when a `## When this fires` section quotes three or more trigger phrases, because the `description` already carries them; keep the routing rules there and drop the quoted list. Two more decide whether the skill runs the same way twice, and nothing but review will catch them.
 
 **Every step ends on a completion criterion** — the condition that says the work is done. A step without one ends when the agent feels finished, which is where run-to-run variance actually comes from. Write a bound the agent can check, and prefer the exhaustive form ("every modified model accounted for") to the productive one ("produce a change list").
 
@@ -95,6 +95,8 @@ make link name=<name>
 ```
 
 The skill is now readable by every AI tool on the machine. Invoke it, edit, save, invoke again — no build, no reload. `make unlink name=<name>` puts things back.
+
+Test the triggers as well as the body. Write two or three prompts per branch that should fire the skill and two or three near-misses that should not, in `skills/<name>/evals/triggers.md` under `Should fire` and `Should not fire`. Run each in a fresh session and note whether the skill fired. Eight skills keep such a file today; `plankit`'s is a short example.
 
 ## 7. Regenerate the cheatsheet
 
@@ -138,4 +140,4 @@ The full run adds the cross-file checks a scoped run skips. There's no publish s
 
 If you changed how skills are structured rather than just adding one, [Architecture](../architecture.md) is the page that will go stale.
 
-_Verified against `main`@`e7a6a61` on 2026-10-20._
+_Verified against `main`@`8f90290` on 2026-12-13._

@@ -106,4 +106,4 @@ make list
 
 To understand why the tooling backs up instead of overwriting, and how the aggregate badge is computed from the per-directory states, see [the status model](../architecture.md#the-status-model).
 
-_Verified against `main`@`d2e9d3b` on 2026-08-24._
+_Verified against `main`@`8f90290` on 2026-12-13._
