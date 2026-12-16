@@ -179,6 +179,8 @@ Grilled: YYYY-MM-DD
 
 **That stamp is load-bearing.** `issuekit create` reads it as provenance: a grilled plan produces `ready` and `blocked` issues that are safe to work unattended; an ungrilled one produces `needs-planning` issues instead, unless you tell `issuekit` the work is grilled. Skipping the grill doesn't just cost you rigor, it gates you out of `afkkit`.
 
+When the grill ends, grillkit commits and pushes the plan and files one issue for it through `issuekit create`, without asking. It skips the issue on a `hotfix-<slug>` branch, because a hotfix skips the tracker.
+
 Started from anything else — a concept, an architecture, a PR — it recaps and asks where the decisions should go. When a round settles a domain term or a hard-to-reverse trade-off, that's [`domainkit`](#domainkit--scribe-the-model)'s cue.
 
 ## Phase 3 — File and start

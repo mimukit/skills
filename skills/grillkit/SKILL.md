@@ -121,7 +121,7 @@ When a frontier question needs a fact from the environment (filesystem, tools, c
 
 **Before the frontier counts as empty, ask the build-stop round** when the subject is something that gets built. These are the questions a build would otherwise stop for:
 
-- **Outward actions.** Permission for each one the plan calls for beyond its own branch, such as filing follow-up issues, pushing, or a deploy.
+- **Outward actions.** Permission for each one the plan calls for during the build, such as a deploy or a message to another team. The grill's own commit, push, and plan issue are not questions here; [Publish the result](#publish-the-result) runs them.
 - **Test infrastructure.** The runner and approach for each phase that asks for a kind of test the repo does not have yet.
 - **Attended phases.** Each phase that needs a person, such as a design pick or a mockup approval. Settle it now when the grill can; a mockup approval is settled in the [Mockup round](#mockup-round). Otherwise confirm that it stays attended, and that it comes before the phases that can run unattended.
 
@@ -151,21 +151,23 @@ If grilling settled a domain term or a hard-to-reverse trade-off decision worth 
 
 ## Publish the result
 
-Run the closing chores (mockup upload, commit, push, follow-up issues, issue body, label) as one action, without a confirmation. The grill itself is the approval. Run fewer actions only when the user said so during the grill, for example "commit only" or "don't publish". Skip this section when the grill wrote no file and settled no issue, or when there is no git repository.
+Run the closing chores (mockup upload, commit, push, plan issue, follow-up issues, issue body, label) as one action, without a confirmation. The grill itself is the approval, so ask no question about committing, pushing, or filing. Run fewer actions only when the user said so during the grill, for example "commit only" or "don't publish". Skip this section when the grill wrote no file and settled no issue, or when there is no git repository.
 
 **Build one action list.** Print each action that applies before you run it, and leave out a line that has nothing to do:
 
 - **Mockups.** The approved round, handed to uikit for upload, when the grill approved a mockup. The links uikit returns replace the local image paths in the `Mockup approved` row, so the commit carries links that a runner on another machine can open.
 - **Commit.** The paths: the plan file you rewrote, plus any glossary or decision record written during the grill. The Conventional Commits subject, for example `docs(plan): grill the <slug> plan`.
 - **Push.** The current branch and its `origin` target, as a plain fast-forward.
+- **Plan issue.** One new issue for the whole plan, when the project tracks work in GitHub Issues and no issue names the plan yet. Skip it on a `hotfix-<slug>` branch, because a hotfix skips the tracker.
 - **Follow-up issues.** Each issue the build-stop round approved for filing, with its title.
 - **Issue body.** The issue the grill hardened, either the one it started from or the one the plan names. Say what changes: the settled decisions, the link to the plan, the open questions the grill closed, and an `Approved mockup` section that embeds the approved option's links from uikit and links the round's comment.
 - **Label.** `needs-planning → ready`, only when the plan carries the `Grilled:` stamp and no decision is deferred. With a deferred decision, the label stays and the preview says why. issuekit owns the promotion rule, and it can resolve to `blocked` when the issue names an open dependency; without issuekit, promote to `ready` only when the issue names no open dependency.
 
-**Run the actions in this order:** mockups, commit, push, follow-up issues, issue body, label.
+**Run the actions in this order:** mockups, commit, push, plan issue, follow-up issues, issue body, label.
 
 - Hand the upload to **uikit** `mockup` (`publish this mockup round to #<n>`, or `upload this mockup round` with no issue), and use the links it returns. uikit owns the upload. When uikit reports a blocker, stop the sequence like any other failure. Without uikit, keep the local paths, and name the upload as the user's next step.
 - Commit and push with **commitkit**, handing it the exact paths. Without commitkit, run `git add -- <paths> && git commit -m "<subject>" && git push`.
+- File the plan issue with **issuekit** `create`, which reads the stamp to file it as `ready`. Without it, run `gh issue create` once for the whole plan, with every phase as a `## Phase N` section and the plan path in the body.
 - File the follow-up issues with **issuekit**. Without it, run `gh issue create` once per issue.
 - Edit the issue body with **issuekit**. Without it, run `gh issue edit <n> --body-file <file>`.
 - Promote the label with **issuekit** `triage` as a targeted request (`#<n> is grilled, mark it ready`). Without it, run `gh issue edit <n> --remove-label needs-planning --add-label ready`.
@@ -182,11 +184,11 @@ _Write this section in the procedural register: one instruction per sentence, ac
 
 **What changed.** Give a brief recap of the decisions you settled together, each in a line. Name each question you raised and didn't resolve as deferred. Mark each decision as asked or defaulted. Name each phase that stays attended, and each outward action the user approved. Name the approved mockup option, or say why the mockup round did not run.
 
-**Where it landed.** Name the plan file you rewrote in place and its `Grilled:` stamp, or the file you were asked to write instead, or nothing at all when the user declined a file. Give the mockup image paths or the issue comment URL, the commit SHA, the pushed branch, the follow-up issue URLs, the issue URL, and its label after [Publish the result](#publish-the-result), or say which of those the user held back or which failed.
+**Where it landed.** Name the plan file you rewrote in place and its `Grilled:` stamp, or the file you were asked to write instead, or nothing at all when the user declined a file. Give the mockup image paths or the issue comment URL, the commit SHA, the pushed branch, the plan issue URL, the follow-up issue URLs, the issue URL, and its label after [Publish the result](#publish-the-result), or say which of those the user held back or which failed.
 
 **Next.** Pick the first route that applies. Do not start it.
 
-- The publish step moved an existing issue to `ready`: run **afkkit** on it (`run issue #<n> unattended`), otherwise **issuekit** `start <n>`, otherwise create a branch and build it by hand.
+- The publish step filed the plan issue or moved an existing issue to `ready`: run **afkkit** on it (`run issue #<n> unattended`), otherwise **issuekit** `start <n>`, otherwise create a branch and build it by hand.
 - No plan file: name what the decisions feed, the build (**implementkit**, otherwise by hand) or a decision record (**domainkit**, otherwise a glossary entry or ADR the user writes).
-- The project tracks work in GitHub Issues and no issue exists yet: file the plan with **issuekit**, which reads the stamp to file the issues as `ready`, otherwise run `gh issue create` once for the whole plan, with every phase as a `## Phase N` section and the plan path in the body.
+- The plan is on a `hotfix-<slug>` branch: run **afkkit** on it (`run this hotfix unattended`), otherwise build it with **implementkit** on that branch.
 - The project tracks work elsewhere or nowhere: build the first phase with **implementkit**, otherwise build it by hand on a new branch. The prompt or the repo's agent-guide file says which tracker applies; a GitHub project may still run its backlog in Linear, Jira, or a file.
