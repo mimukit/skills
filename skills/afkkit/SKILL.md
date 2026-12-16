@@ -177,7 +177,7 @@ An issue already `in-progress` is **not** a refusal. issuekit takes its adopt pa
 One read of the issue body and the code it touches, in the session, before any code exists. It finds every gap between what the issue specifies and what building it requires, and settles each one under [the decision policy](#the-decision-policy):
 
 - **Missing decisions.** Product choices or trade-offs a human would normally make. → Pick the option that best fits the issue, the plan it links, and the code as it stands, and write a `decision` line.
-- **Attended work.** A phase marked `Attended:` in the issue, or a human pick such as a design choice or a mockup approval. → Make the pick the same way and write a `decision` line. When the pick needs an image, make the options with the kit that owns them (uikit `mockup` when installed), pick one, and name the image paths in the line.
+- **Attended work.** A phase marked `Attended:` in the issue, or a human pick such as a design choice or a mockup approval. → Make the pick the same way and write a `decision` line. When the pick needs an image, make the options with the kit that owns them (uikit `mockup` when installed), pick one, and name the image paths in the line. A plan or issue with a `Mockup approved` row has no visual pick left: build to that mockup, and make no new options.
 - **An outward action outside [the run's authorization](#the-contract)**, such as filing follow-up issues. → Do not take it. Write each one as a `decision` line that names the action for the user to take after review, so the PR body lists it.
 - **Missing mechanics.** File names, minor edge cases, naming, ambiguities a competent implementer fills uncontroversially. → Write each choice as a `mechanic` line.
 

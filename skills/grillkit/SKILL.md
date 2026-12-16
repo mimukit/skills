@@ -123,17 +123,28 @@ When a frontier question needs a fact from the environment (filesystem, tools, c
 
 - **Outward actions.** Permission for each one the plan calls for beyond its own branch, such as filing follow-up issues, pushing, or a deploy.
 - **Test infrastructure.** The runner and approach for each phase that asks for a kind of test the repo does not have yet.
-- **Attended phases.** Each phase that needs a person, such as a design pick or a mockup approval. Settle it now when the grill can. Otherwise confirm that it stays attended, and that it comes before the phases that can run unattended.
+- **Attended phases.** Each phase that needs a person, such as a design pick or a mockup approval. Settle it now when the grill can; a mockup approval is settled in the [Mockup round](#mockup-round). Otherwise confirm that it stays attended, and that it comes before the phases that can run unattended.
 
 Skip a question the plan already answers.
 
-The grill is done when the frontier is empty: every decision in the design tree is settled, or deferred and named as deferred. The user can also stop the grill at any round; the decisions still open become deferred. Then hand off, and do not begin implementing until the user explicitly says to proceed.
+### Mockup round
+
+**Run the mockup round last, after the build-stop round,** when the subject changes a screen and the plan records no approved visual reference. It runs last so the images show every settled decision, and so the approval leaves no human pick for an unattended run.
+
+- **Make the options.** Invoke **uikit** `mockup` with every screen the plan changes, the settled decisions, and up to four options. Without uikit, use the host's image tool, and say that no design check ran. With no image path at all, say what is missing, and keep the phase attended.
+- **Ask the pick as a round.** Show every option image in one reply. Then ask one numbered question in [the round format](#the-shape-of-a-round): one option per image, (a) to (d), with a recommendation.
+- **Change until approved.** Collect all of the user's changes, then make the next set of images. Only an explicit pick of one option is an approval.
+- **The user can skip the round.** The phase then stays attended, and the unattended run makes the pick.
+
+The round is done when the user approves one option, skips the round, or no image path exists.
+
+The grill is done when the frontier is empty: every decision in the design tree is settled, or deferred and named as deferred, and the mockup round, when it applies, is done. The user can also stop the grill at any round; the decisions still open become deferred. Then hand off, and do not begin implementing until the user explicitly says to proceed.
 
 ## What to do with the result
 
 Where the result lands depends on how the session started:
 
-- **Started from a plan file.** When the input was an existing plan document (e.g. a `NNNN-plan-<slug>-YYYY-MM-DD.md`, or an older one without the serial), **fold the settled decisions back into that same file by default**, without asking. Keep its name, serial and creation-date suffix included, and tell the user you updated it. Only skip or redirect the write if the user explicitly asked for something else (a standalone note, no file, a different location). **Stamp the hardened plan** with a `Grilled: YYYY-MM-DD` line directly under the title (today's date; update it on a re-grill). issuekit labels a plan's issues `ready` only when the plan carries this stamp. Write it the same way on a project that files no issues. **The stamp covers the plan as grilled, not later edits.** A material edit removes it: one that adds, removes, or changes a settled design decision; adds, removes, or re-scopes a phase; changes a phase's `Done when:` observable; or changes the non-goals or the migration section. Whoever makes that edit deletes the line, and a re-grill writes it again. Wording fixes, phase-heading annotations such as `(#41)` or `(built YYYY-MM-DD)`, and new open questions leave it in place. **Record the build-stop answers in the plan too**: each approved outward action and each test runner as a row in the settled design decisions, and each phase that stays attended as an `Attended:` line under its heading naming what it waits on. An unattended runner reads only the plan, never this conversation. No filesystem? Print the stamp line with the recap for the user to add themselves.
+- **Started from a plan file.** When the input was an existing plan document (e.g. a `NNNN-plan-<slug>-YYYY-MM-DD.md`, or an older one without the serial), **fold the settled decisions back into that same file by default**, without asking. Keep its name, serial and creation-date suffix included, and tell the user you updated it. Only skip or redirect the write if the user explicitly asked for something else (a standalone note, no file, a different location). **Stamp the hardened plan** with a `Grilled: YYYY-MM-DD` line directly under the title (today's date; update it on a re-grill). issuekit labels a plan's issues `ready` only when the plan carries this stamp. Write it the same way on a project that files no issues. **The stamp covers the plan as grilled, not later edits.** A material edit removes it: one that adds, removes, or changes a settled design decision; adds, removes, or re-scopes a phase; changes a phase's `Done when:` observable; or changes the non-goals or the migration section. Whoever makes that edit deletes the line, and a re-grill writes it again. Wording fixes, phase-heading annotations such as `(#41)` or `(built YYYY-MM-DD)`, and new open questions leave it in place. **Record the build-stop answers in the plan too**: each approved outward action and each test runner as a row in the settled design decisions, and each phase that stays attended as an `Attended:` line under its heading naming what it waits on. **Record an approved mockup** as a `Mockup approved` row with the date, the round, the picked option, its design read, and the image paths, and delete the `Attended:` line it settled. An unattended runner reads only the plan, never this conversation. No filesystem? Print the stamp line with the recap for the user to add themselves.
 - **Started from anything else.** With a rough idea, a design in someone's head, an architecture, or a PR, **ask** where the decisions should go: update some existing file in place, write a standalone note in the current directory, or nothing at all. Don't write a file unprompted and don't assume a location.
 
 If grilling settled a domain term or a hard-to-reverse trade-off decision worth keeping, **domainkit** is the scribe when installed; otherwise note the settled decision for the user to record as a glossary entry or ADR.
@@ -144,14 +155,16 @@ Run the closing chores (commit, push, follow-up issues, issue body, label) as on
 
 **Build one action list.** Print each action that applies before you run it, and leave out a line that has nothing to do:
 
+- **Mockups.** The approved round, published to the issue the grill hardened, when the grill approved a mockup and an issue exists. The published links replace the local image paths in the `Mockup approved` row, so a runner on another machine can open them.
 - **Commit.** The paths: the plan file you rewrote, plus any glossary or decision record written during the grill. The Conventional Commits subject, for example `docs(plan): grill the <slug> plan`.
 - **Push.** The current branch and its `origin` target, as a plain fast-forward.
 - **Follow-up issues.** Each issue the build-stop round approved for filing, with its title.
 - **Issue body.** The issue the grill hardened, either the one it started from or the one the plan names. Say what changes: the settled decisions, the link to the plan, and the open questions the grill closed.
 - **Label.** `needs-planning → ready`, only when the plan carries the `Grilled:` stamp and no decision is deferred. With a deferred decision, the label stays and the preview says why. issuekit owns the promotion rule, and it can resolve to `blocked` when the issue names an open dependency; without issuekit, promote to `ready` only when the issue names no open dependency.
 
-**Run the actions in this order:** commit, push, follow-up issues, issue body, label.
+**Run the actions in this order:** mockups, commit, push, follow-up issues, issue body, label.
 
+- Publish the mockups with **uikit** `mockup` (`publish this mockup round to #<n>`). Without uikit, attach the images to an issue comment by hand, or keep the local paths and say so.
 - Commit and push with **commitkit**, handing it the exact paths. Without commitkit, run `git add -- <paths> && git commit -m "<subject>" && git push`.
 - File the follow-up issues with **issuekit**. Without it, run `gh issue create` once per issue.
 - Edit the issue body with **issuekit**. Without it, run `gh issue edit <n> --body-file <file>`.
@@ -167,9 +180,9 @@ This step is done when every listed action has run, or the first failure is repo
 
 _Write this section in the procedural register: one instruction per sentence, active voice, present tense, no metaphor._
 
-**What changed.** Give a brief recap of the decisions you settled together, each in a line. Name each question you raised and didn't resolve as deferred. Mark each decision as asked or defaulted. Name each phase that stays attended, and each outward action the user approved.
+**What changed.** Give a brief recap of the decisions you settled together, each in a line. Name each question you raised and didn't resolve as deferred. Mark each decision as asked or defaulted. Name each phase that stays attended, and each outward action the user approved. Name the approved mockup option, or say why the mockup round did not run.
 
-**Where it landed.** Name the plan file you rewrote in place and its `Grilled:` stamp, or the file you were asked to write instead, or nothing at all when the user declined a file. Give the commit SHA, the pushed branch, the follow-up issue URLs, the issue URL, and its label after [Publish the result](#publish-the-result), or say which of those the user held back or which failed.
+**Where it landed.** Name the plan file you rewrote in place and its `Grilled:` stamp, or the file you were asked to write instead, or nothing at all when the user declined a file. Give the mockup image paths or the issue comment URL, the commit SHA, the pushed branch, the follow-up issue URLs, the issue URL, and its label after [Publish the result](#publish-the-result), or say which of those the user held back or which failed.
 
 **Next.** Pick the first route that applies. Do not start it.
 
