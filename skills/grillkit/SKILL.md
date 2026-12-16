@@ -151,20 +151,20 @@ If grilling settled a domain term or a hard-to-reverse trade-off decision worth 
 
 ## Publish the result
 
-Run the closing chores (commit, push, follow-up issues, issue body, label) as one action, without a confirmation. The grill itself is the approval. Run fewer actions only when the user said so during the grill, for example "commit only" or "don't publish". Skip this section when the grill wrote no file and settled no issue, or when there is no git repository.
+Run the closing chores (mockup upload, commit, push, follow-up issues, issue body, label) as one action, without a confirmation. The grill itself is the approval. Run fewer actions only when the user said so during the grill, for example "commit only" or "don't publish". Skip this section when the grill wrote no file and settled no issue, or when there is no git repository.
 
 **Build one action list.** Print each action that applies before you run it, and leave out a line that has nothing to do:
 
-- **Mockups.** The approved round, published to the issue the grill hardened, when the grill approved a mockup and an issue exists. The published links replace the local image paths in the `Mockup approved` row, so a runner on another machine can open them.
+- **Mockups.** The approved round, handed to uikit for upload, when the grill approved a mockup. The links uikit returns replace the local image paths in the `Mockup approved` row, so the commit carries links that a runner on another machine can open.
 - **Commit.** The paths: the plan file you rewrote, plus any glossary or decision record written during the grill. The Conventional Commits subject, for example `docs(plan): grill the <slug> plan`.
 - **Push.** The current branch and its `origin` target, as a plain fast-forward.
 - **Follow-up issues.** Each issue the build-stop round approved for filing, with its title.
-- **Issue body.** The issue the grill hardened, either the one it started from or the one the plan names. Say what changes: the settled decisions, the link to the plan, and the open questions the grill closed.
+- **Issue body.** The issue the grill hardened, either the one it started from or the one the plan names. Say what changes: the settled decisions, the link to the plan, the open questions the grill closed, and an `Approved mockup` section that embeds the approved option's links from uikit and links the round's comment.
 - **Label.** `needs-planning → ready`, only when the plan carries the `Grilled:` stamp and no decision is deferred. With a deferred decision, the label stays and the preview says why. issuekit owns the promotion rule, and it can resolve to `blocked` when the issue names an open dependency; without issuekit, promote to `ready` only when the issue names no open dependency.
 
 **Run the actions in this order:** mockups, commit, push, follow-up issues, issue body, label.
 
-- Publish the mockups with **uikit** `mockup` (`publish this mockup round to #<n>`). Without uikit, attach the images to an issue comment by hand, or keep the local paths and say so.
+- Hand the upload to **uikit** `mockup` (`publish this mockup round to #<n>`, or `upload this mockup round` with no issue), and use the links it returns. uikit owns the upload. When uikit reports a blocker, stop the sequence like any other failure. Without uikit, keep the local paths, and name the upload as the user's next step.
 - Commit and push with **commitkit**, handing it the exact paths. Without commitkit, run `git add -- <paths> && git commit -m "<subject>" && git push`.
 - File the follow-up issues with **issuekit**. Without it, run `gh issue create` once per issue.
 - Edit the issue body with **issuekit**. Without it, run `gh issue edit <n> --body-file <file>`.
