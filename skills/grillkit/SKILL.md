@@ -175,5 +175,5 @@ _Write this section in the procedural register: one instruction per sentence, ac
 
 - The publish step moved an existing issue to `ready`: run **afkkit** on it (`run issue #<n> unattended`), otherwise **issuekit** `start <n>`, otherwise create a branch and build it by hand.
 - No plan file: name what the decisions feed, the build (**implementkit**, otherwise by hand) or a decision record (**domainkit**, otherwise a glossary entry or ADR the user writes).
-- The project tracks work in GitHub Issues and no issue exists yet: file the plan with **issuekit**, which reads the stamp to file the issues as `ready`, otherwise run `gh issue create` once per phase with the plan path in each body.
+- The project tracks work in GitHub Issues and no issue exists yet: file the plan with **issuekit**, which reads the stamp to file the issues as `ready`, otherwise run `gh issue create` once for the whole plan, with every phase as a `## Phase N` section and the plan path in the body.
 - The project tracks work elsewhere or nowhere: build the first phase with **implementkit**, otherwise build it by hand on a new branch. The prompt or the repo's agent-guide file says which tracker applies; a GitHub project may still run its backlog in Linear, Jira, or a file.

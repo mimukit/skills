@@ -120,7 +120,7 @@ The stamp vouches for the plan as it stood at the grill. A **material** edit is 
 
 **A phase heading ends in an optional annotation, and downstream skills write into it.** plankit writes a bare heading (`### Phase 2: auth`) and never annotates one itself. Two vocabularies share the slot:
 
-- **`(#41)`**, written by issuekit when it files that phase as an issue. It says where the phase is tracked.
+- **`(#41)`**, written by issuekit when it files the issue that covers that phase. One issue covers every phase of a plan, so the same number repeats on each heading. It says where the phase is tracked.
 - **`(built YYYY-MM-DD)`**, written by implementkit when it finishes building that phase. It says the phase is done.
 
 They coexist, so `### Phase 2: auth (#41) (built 2026-08-20)` is a tracked phase that shipped.
