@@ -15,11 +15,11 @@ plankit is the front of a flow: **plankit drafts → grillkit hardens → issuek
 ## Procedure
 
 ### 1. Capture the idea
-Get the concept, the problem it solves, who it's for, and the outcome that means success. The success outcome is the **goal behind the request**, meaning what the work is for and not only what it builds ("keep the app crash-free", not "fix this crash"), plus a **target**: the number that shows it worked. If the input is a one-liner, ask a few **scoping** questions (use `AskUserQuestion` when available). Those are generative "what are we building and why", not adversarial "what did you miss". Ask one round at most, and only about the four items the input leaves open.
+Get the concept, the problem it solves, who it's for, and the outcome that means success. The success outcome is the **goal behind the request**, meaning what the work is for and not only what it builds ("keep the app crash-free", not "fix this crash"), plus the **check** that shows it worked. If the input is a one-liner, ask a few **scoping** questions (use `AskUserQuestion` when available). Those are generative "what are we building and why", not adversarial "what did you miss". Ask one round at most, and only about the four items the input leaves open.
 
-**Ask for the target; propose one only from a baseline.** Ask the user for their number first. When they have none, propose one only from a baseline the user gives or a file you can read (a CI report, a benchmark output, a dashboard export), and label it with both: `Target: p95 load under 200 ms (proposed; baseline 4.8 s from ci/bench.json)`. This skill has no shell, so it never measures a baseline itself. With no baseline, write `Target: open, no baseline` and carry that line to Open questions, so grillkit settles it instead of an invented number. When no number fits the work, record why and name what does show it worked ("docs-only change, so the check is a lint pass"); "not applicable" names nothing and fails the step.
+**Name a check, not a number.** The check is something a person or a test can observe after the build: a flow that completes, a test that passes, an error that stops ("the customer submits the form without a support ticket"). Record a numeric target only when the user offers one, and keep it in Context as the user stated it. Write no proposed number, no baseline, and no open question for a missing target.
 
-**Done when** the concept, the problem, the user, and the success outcome each have a one-line answer, from the input or from the user, and the success outcome carries a target, a `Target: open, no baseline` line, or a reason no number fits that names what does show it worked.
+**Done when** the concept, the problem, the user, and the success outcome each have a one-line answer, from the input or from the user, and the success outcome names its check.
 
 ### 2. Ground it in reality
 Research before proposing, so the plan reuses what exists instead of reinventing it. In greenfield work (no repo yet), skip the code research and ground the plan in the user's stated goals and constraints.
@@ -100,7 +100,7 @@ A hardened plan additionally carries a **`Grilled: YYYY-MM-DD` line directly und
 
 **A gate line reads "the repo's done-gate passes"**, plus each observable the gate does not already check. The done-gate is the gate command the repo's agent guide declares, else its test, typecheck, and lint commands. Write the phrase alone, with no command list beside it, because a builder reads a hand-picked list as the whole gate and skips the rest.
 
-**The last phase's `Done when:` carries the target when the build can measure it**, so the build checks the number instead of only recording it. A metric that only shows after release stays in Context, marked `measured after release`, because no build can check it.
+**The last phase's `Done when:` carries a user-given target when the build can measure it**, so the build checks the number instead of only recording it. A metric that only shows after release stays in Context, marked `measured after release`, because no build can check it.
 
 **A phase that asks for a new kind of test names its runner and approach** in Design decisions (for example "component tests with vitest and Testing Library, beside the source"). Without that row, the build stops to ask which runner to use.
 
