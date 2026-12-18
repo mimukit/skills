@@ -123,20 +123,19 @@ When a frontier question needs a fact from the environment (filesystem, tools, c
 
 - **Outward actions.** Permission for each one the plan calls for during the build, such as a deploy or a message to another team. The grill's own commit, push, and plan issue are not questions here; [Publish the result](#publish-the-result) runs them.
 - **Test infrastructure.** The runner and approach for each phase that asks for a kind of test the repo does not have yet.
-- **Attended phases.** Each phase that needs a person, such as a design pick or a mockup approval. Settle it now when the grill can; a mockup approval is settled in the [Mockup round](#mockup-round). Otherwise confirm that it stays attended, and that it comes before the phases that can run unattended.
+- **Attended phases.** Each phase that needs a person, such as a design pick. Settle it now when the grill can. Otherwise confirm that it stays attended, and that it comes before the phases that can run unattended. A mockup approval is never one of these questions, because the [Mockup round](#mockup-round) settles it.
 
 Skip a question the plan already answers.
 
 ### Mockup round
 
-**Run the mockup round last, after the build-stop round,** when the subject changes a screen and the plan records no approved visual reference. It runs last so the images show every settled decision, and so the approval leaves no human pick for an unattended run.
+**Run the mockup round last, after the build-stop round,** when the subject changes a screen and the plan records no approved visual reference. It runs last so the images show every settled decision, and so the approval leaves no human pick for an unattended run. The round is mandatory: start it directly, and ask no question about whether to make mockups now or leave the approval to the build.
 
 - **Make the options.** Invoke **uikit** `mockup` with every screen the plan changes, the settled decisions, and up to four options. Without uikit, use the host's image tool, and say that no design check ran. With no image path at all, say what is missing, and keep the phase attended.
 - **Ask the pick as a round.** Show every option image in one reply. Then ask one numbered question in [the round format](#the-shape-of-a-round): one option per image, (a) to (d), with a recommendation.
 - **Change until approved.** Collect all of the user's changes, then make the next set of images. Only an explicit pick of one option is an approval.
-- **The user can skip the round.** The phase then stays attended, and the unattended run makes the pick.
 
-The round is done when the user approves one option, skips the round, or no image path exists.
+The round is done when the user approves one option, or no image path exists.
 
 The grill is done when the frontier is empty: every decision in the design tree is settled, or deferred and named as deferred, and the mockup round, when it applies, is done. The user can also stop the grill at any round; the decisions still open become deferred. Then hand off, and do not begin implementing until the user explicitly says to proceed.
 
