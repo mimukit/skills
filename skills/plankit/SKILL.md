@@ -34,9 +34,11 @@ When more than one credible path exists, default to a spread of different approa
 **Done when** one approach is recommended, and each alternative either differs from it on a named axis or is replaced by a one-line reason that no credible alternative exists.
 
 ### 4. Converge, settle the structure
-Resolve the structural decisions a coherent draft needs (the architecture, the phases, the scope boundary, and the test approach when a phase asks for a new kind of test) one at a time, each with a recommended answer. Then **stop**: deliberately leave the deeper, thin, or still-uncertain spots for grillkit rather than grinding every edge case here. Record those under **Open questions** in the doc so the hardening step has a target.
+Resolve the structural decisions a coherent draft needs (the architecture, the phases, the scope boundary, and the test approach when a phase asks for a new kind of test) one at a time, each with a recommended answer. Then **stop**: deliberately leave the deeper, thin, or still-uncertain spots for grillkit rather than grinding every edge case here. Record those under **Open questions** in the doc so the hardening step has a target. Record every answer the user gave during planning as a settled design decision row, because grillkit treats those rows as settled and asks them no second time.
 
-**Done when** the architecture, the phase list, and the scope boundary each have a settled answer the user accepted or redirected, every phase that needs a person is marked [attended](#attended-phases), and every other unsettled point sits in the Open questions list.
+**Tag each open question** with who settles it. Tag it `needs you` when it is a product rule, money, a permission, a policy number such as a retention period or a limit, words the public sees, scope or order, or a fact only the user holds. Tag it `agent` when the code, the docs, or the repo's conventions can settle it.
+
+**Done when** the architecture, the phase list, and the scope boundary each have a settled answer the user accepted or redirected, every phase that needs a person is marked [attended](#attended-phases), every other unsettled point sits in the Open questions list, and every open question carries its tag.
 
 ### 5. Write the plan document
 Write `docs/plans/NNNN-plan-<slug>-YYYY-MM-DD.md`, where `NNNN` is the next four-digit serial in `docs/plans/`, `<slug>` is a short lowercase kebab-case name for the feature, and the suffix is the plan's ISO creation date (`0007-plan-sso-login-2026-07-23.md`). To get the serial, take the highest leading serial in `docs/plans/` in this checkout and in every other worktree of the repo, and add one; start at `0001` when there is none. This skill has no shell, so find the worktrees with Read and Glob: in a linked worktree, `.git` is a file that names `<main>/.git/worktrees/<name>`; `<main>` is the main checkout, and each `<main>/.git/worktrees/*/gitdir` holds another worktree's path. Scan them all, because parallel worktrees otherwise take the same serial. The serial is per directory and never reused, and it applies in every repo, a fresh one included. Keep the whole name stable on later edits; record an updated date inside the document when useful. Use the [plan-doc format](#plan-doc-format) below, which is the contract grillkit and issuekit both read, so keep the body phase/task-shaped. Create `docs/plans/` if it doesn't exist. If a plan for this work already exists, update it in place rather than writing a second file, and keep its name even when it has no serial. When that plan carries a `Grilled:` line and your update is [material](#when-a-grilled-stamp-goes-stale), delete the line and say so in the hand-off.
@@ -49,7 +51,7 @@ _Write this section in the procedural register: one instruction per sentence, ac
 
 Report where the plan landed, and whether you removed a `Grilled:` line. Then offer the next step, in order, naming a sibling kit only when it is installed and otherwise describing the action in plain language:
 
-- **grillkit.** Pressure-test and harden the draft (it can update this same file in place).
+- **grillkit.** Pressure-test and harden the draft (it can update this same file in place). State what the grill asks the user, from the open-question tags: "the grill asks you about 2 decisions: staff powers, the refund rule", or "no open question needs you, so the grill checks the plan against the code and stamps it without a question". A screen change still adds the mockup approval.
 - **issuekit**, when the project tracks work in GitHub Issues. Turn the hardened plan into issues.
 - **implementkit**, when it does not. Build straight from the plan, one phase at a time.
 
@@ -89,6 +91,8 @@ Only when the plan changes stored data (a schema, a persisted file format, exist
 
 ## Open questions
 Unresolved or thin spots, written as targets for grillkit to interrogate.
+- (needs you) <a decision only the user can make>
+- (agent) <a point the code, the docs, or the repo's conventions settle>
 
 ## Non-goals
 Explicit scope boundaries, meaning what this plan deliberately does not cover.
