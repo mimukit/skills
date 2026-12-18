@@ -171,7 +171,7 @@ It writes no code and files no issues. It also isn't the interrogator — it dra
 
 ### grillkit — harden it
 
-[`grillkit`](../../skills/grillkit/SKILL.md) pressure-tests a round of unblocked decisions at a time, each with a recommended answer, until you and it share the same picture. Started from a plan file, it folds the settled decisions back into that same file by default and stamps it:
+[`grillkit`](../../skills/grillkit/SKILL.md) pressure-tests a round of unblocked decisions at a time, each with a recommended answer, until you and it share the same picture. It first answers every decision it can from the code, the docs, and the repo's conventions, and asks you only product, money, permission, policy-number, public-wording, scope, and private-fact decisions. When none remain, it asks no question and stamps the plan. Started from a plan file, it folds the settled decisions back into that same file by default and stamps it:
 
 ```
 Grilled: YYYY-MM-DD

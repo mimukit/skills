@@ -15,12 +15,14 @@ Map the subject as a **design tree**, where every decision branches into the dec
 ## How to grill
 
 - **Open by reflecting the idea back.** Before the first question, restate the subject in your own words: the goal you understand, the shape you're about to grill.
+- **Grill yourself first.** Before the first round, walk the whole design tree alone and answer every decision you can from evidence: the code, the docs, the config, the vendor's documentation, and the repo's conventions. Check each premise the plan states against the code, and dispatch sub-agents for the facts, so a wrong premise or a defect surfaces before the user sees a question. Each decision you answer this way becomes a default whose reason cites its evidence. The self-grill is done when every decision in the tree is either answered with cited evidence or sorted as one the user must make by [Ask or default](#ask-or-default).
 - **Work the tree in rounds.** The **frontier** is every decision whose prerequisites are already settled, meaning the questions you can ask *now* without guessing at answers you haven't heard yet. Ask the whole frontier in one round, numbered, then wait for the user's answers before the next round. A question whose answer depends on another question still open in this round belongs to a *later* round, not this one. [Asking the round](#asking-the-round) is the format.
 - **Each round reshapes the tree.** Recompute the frontier and ask the next round.
 - **Always recommend an answer.** For every question, state the option you'd pick and why.
 - **Ask what needs the user; default the rest.** A round asks only the decisions that need the user's judgment and lists every other one as a default the user can override by number. [Ask or default](#ask-or-default) is the sort.
 - **Probe the soft spots.** Push hardest on unstated assumptions, hand-waved edge cases, error and failure paths, scope boundaries, and anything described vaguely. If an answer is thin, follow up in the next round rather than letting it stand. A decision gets one follow-up; a second thin answer records it as **deferred**, and it leaves the frontier.
 - **Ask only what is still open.** A round carries only unresolved decisions. A settled decision returns to the frontier only when a later answer contradicts it, and the round says which answer reopened it.
+- **A plan's settled rows stay settled.** Started from a plan file, every row of its settled design decisions, every `Done when:` line, and every non-goal enters the tree as settled, because the user already answered it while planning. Only the plan's open questions and the gaps you find seed the frontier. A settled row reopens only when the code contradicts it, and the round quotes the row and the code that contradicts it.
 
 ## Asking the round
 
@@ -28,21 +30,29 @@ Map the subject as a **design tree**, where every decision branches into the dec
 
 Sort every frontier decision before you write the round. The sort decides where it sits in the round, not whether it gets a recommendation: both kinds carry one.
 
-**Ask** the decision when any of these holds:
+**Ask** the decision when any of these holds. These are the kinds of decisions where users override a recommendation:
 
-- **Domain or product.** What the product does and for whom, a business rule, pricing, a domain term's name or meaning, what is in or out of scope.
-- **Taste.** Visual design, copy, tone, naming the user sees.
-- **Hard to reverse.** A data model, a public API or CLI surface, a migration, an external contract, a cost commitment, a security or privacy trade-off.
-- **Weak recommendation.** Two options are close, your evidence is thin, or your pick contradicts something the user said.
+- **Product rule.** What the product does and for whom, a business rule, a domain term's name or meaning.
+- **Money.** Pricing, fees, refunds, credits, payouts, a cost commitment.
+- **Permission.** Who may see or do what: roles, staff powers, customer data access, a security or privacy trade-off.
+- **Policy number.** A retention period, an expiry, a limit, a quota, or a threshold that users or customers feel.
+- **Public words.** Copy, legal or privacy text, notices to customers, and names the public sees. A screen's look belongs to the [Mockup round](#mockup-round), not to a question.
+- **Scope and order.** What is in or out, rollout order for existing users, and order against other work in flight.
+- **Private fact.** A fact only the user holds that no file records: a vendor agreement, a provider's limit, the production state, contact details.
+- **Weak recommendation.** Two options are close and the evidence favors neither, or your pick contradicts something the user said.
 - **Outward action.** Permission for anything beyond the plan's own branch. The build-stop round in [When to stop](#when-to-stop) always asks these.
 
-**Default** everything else: the mechanics a competent implementer picks without controversy, choices a later commit reverses cheaply, and choices the repo's conventions already settle. When the sort is unclear, ask.
+**Default** everything else, with the evidence as its reason: schema and storage shape, file placement, internal naming, library and test-runner choice where the repo has a precedent, the mechanics a competent implementer picks without controversy, and every choice the code, the docs, or the repo's conventions settle. A hard-to-reverse choice is a default too when the evidence is strong, and its reason names that evidence. When a decision fits an ask kind above, ask it.
 
 A default is settled when the user replies to its round without overriding it. An override settles the decision with the user's answer, and it follows the same follow-up and deferred rules as an asked decision. A default never returns in a later round unless a later answer contradicts it.
 
 Every default appears in the round's table with its one-line reason, and the recap in [Hand off](#hand-off) marks each settled decision as asked or defaulted.
 
 This sort is done when every frontier decision is either in the defaults table or written as an asked question.
+
+### When nothing needs the user
+
+When the sort leaves no asked question and the plan needs no build-stop permission, ask no round. Settle every default, run the [Mockup round](#mockup-round) when it applies, and go straight to [What to do with the result](#what-to-do-with-the-result). Print the full defaults table in the [Hand off](#hand-off) recap, so the user can still override a default by number. An override after the stamp is an edit to the plan, and the [stale-stamp rule](#what-to-do-with-the-result) decides whether the stamp stays.
 
 ### The shape of a round
 
@@ -91,6 +101,7 @@ Reply `6a 7b`, change a default with its number (`5b`), or say "go with your pic
 
 - **Options are a list, never prose.** One option per line, even for a binary.
 - **Each option carries its own trade-off** on its own line.
+- **Each option says what happens, in plain words.** Give a concrete example when the option rests on a term or mechanism the user may not know ("a job of 20 SMS: one worker sends 20 messages, then exits"). Define a technical term in a few words at its first use in the round, as in "VAPID keys (the key pair a browser checks before it accepts a push message)".
 - **Stakes first, two sentences max.** Label it `Stakes:` and say what breaks or stays undecided downstream.
 - **The recommendation is one line.** `➡️ **(a)** <the concrete form it takes>`: the letter, then only the exact syntax, path, or shape. Never restate the option's description.
 - **Rule off between questions** with `---`.
