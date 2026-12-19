@@ -142,7 +142,7 @@ Skip a question the plan already answers.
 
 ### Mockup round
 
-**Run the mockup round last, after the build-stop round,** when the subject changes a screen and the plan records no approved visual reference. It runs last so the images show every settled decision, and so the approval leaves no human pick for an unattended run. The round is mandatory: start it directly, and ask no question about whether to make mockups now or leave the approval to the build.
+**Run the mockup round last, after the build-stop round,** when the subject changes a screen, the plan records no approved visual reference and no `Mockup: skipped` row, and **uikit**'s mockup gate says the change needs one. Without uikit, run it for a new page or layout only. A skipped round goes in the hand-off as one line with its reason. It runs last so the images show every settled decision, and so the approval leaves no human pick for an unattended run. The round is mandatory: start it directly, and ask no question about whether to make mockups now or leave the approval to the build.
 
 - **Make the options.** Invoke **uikit** `mockup` with every screen the plan changes, the settled decisions, and up to four options. Without uikit, use the host's image tool, and say that no design check ran. With no image path at all, say what is missing, and keep the phase attended.
 - **Ask the pick as a round.** Show every option image in one reply. Then ask one numbered question in [the round format](#the-shape-of-a-round): one option per image, (a) to (d), with a recommendation.
