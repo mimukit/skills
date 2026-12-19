@@ -8,9 +8,12 @@ No code ships from this mode, so the stack layer, the mobile layer, and the acce
 
 ### 1. Ground it
 
-Walk [the ladder](../SKILL.md#the-precedence-ladder) and name the rung that matched. When a `DESIGN.md` exists, read it, because its tokens are the palette, type, spacing, and radii of every option. List every screen the request names, and set the option count. State [the design read](../SKILL.md#the-design-read) once per option, with a different signature in each.
+Walk [the ladder](../SKILL.md#the-precedence-ladder) and name the rung that matched. Name the tier of [the mockup gate](../SKILL.md#the-mockup-gate). A user who asks for a mockup by name gets one at any tier. When a `DESIGN.md` exists, read it, because its tokens are the palette, type, spacing, and radii of every option. List every screen the request names, and set the option count. State [the design read](../SKILL.md#the-design-read) once per option, with a different signature in each.
 
-**Done when** the rung, the screen list, the option count, and one design read per option are named, and no two options share a signature.
+- **Rung 1 or 2.** Capture a PNG of each of the two or three shipped pages closest in purpose to the new screen, with the project's browser driver (**verifykit** when installed) or from screenshots the repo already keeps. When no capture works, say so and continue with the `DESIGN.md` tokens and the component code alone.
+- **Rung 3 or 4.** Ask the user about the direction before any image: the audience, the mood, reference products or sites, and what to avoid. Fold each answer into the design reads. In an unattended run, infer the direction from the repo and state the inference.
+
+**Done when** the rung, the tier, the screen list, the option count, and one design read per option are named, no two options share a signature, and at rung 1 or 2 the reference screenshots exist or their absence is stated.
 
 ### 2. Pick the image path
 
@@ -22,7 +25,7 @@ If this path is unavailable or fails, tell the user what is missing. Ask the use
 
 ### 3. Produce it
 
-Write one prompt per option. Include the design read, the screen's real copy, the `DESIGN.md` token values, and the surface. Follow the [catalog](../SKILL.md#the-anti-slop-catalog) rules on content. Save the PNG files outside the code repository. Show the options labeled A to D in one reply.
+Write one prompt per option. Include the design read, the screen's real copy, the `DESIGN.md` token values, and the surface. Attach the reference screenshots as input images (`codex exec -i <png>` on the Codex CLI), and tell the generator to match their type, color, spacing, and components. Follow the [catalog](../SKILL.md#the-anti-slop-catalog) rules on content. Save the PNG files outside the code repository. Show the options labeled A to D in one reply.
 
 Collect all requested changes before you generate the next round.
 

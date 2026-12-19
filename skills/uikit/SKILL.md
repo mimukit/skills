@@ -18,7 +18,7 @@ Route by the request, read that mode's file, then follow it.
 
 - **`build`.** Generates the UI, including UI work handed over by an implementation step. Mode `build` → read [modes/build.md](modes/build.md), then follow it.
 - **`audit`.** Read-only sweep of shipped UI. **Writes nothing, ever.** Mode `audit` → read [modes/audit.md](modes/audit.md), then follow it.
-- **`mockup`.** Creates screen images or publishes a mockup round. Mode `mockup` → read [modes/mockup.md](modes/mockup.md), then follow it.
+- **`mockup`.** Creates screen images or publishes a mockup round. Other kits ask [the mockup gate](#the-mockup-gate) whether a change needs one. Mode `mockup` → read [modes/mockup.md](modes/mockup.md), then follow it.
 
 Ask only when a request could go either way between `audit` and `build`, such as "look at the dashboard". A mockup request that asks for code is a `build`.
 
@@ -76,6 +76,21 @@ Worked examples:
 ### Never block on the design read
 
 When the subject is unclear at rung 3 or 4, infer it from whatever the repo shows and *state the inference*; never stop to ask, because uikit runs inside unattended pipelines. Ask only when the user is plainly present and the request itself is ambiguous.
+
+## The mockup gate
+
+**The agent decides whether a screen change needs a mockup, and never asks the user whether to make one.** When a visual choice needs the user, the images are the question. Take the first tier that matches:
+
+| Tier | Matches when | Action |
+|---|---|---|
+| **1. Approved reference** | the plan or issue records an approved mockup or another visual reference | Build to it. Make no new images. |
+| **2. Change on an existing page** | the change adds or alters a state, field, button, column, message, or section inside a shipped page | Skip the mockup when the page's own components and styles answer every visual choice. The user judges the built result in the browser. Make a mockup only for a choice the page leaves open and the user would want to make: a new layout region, a component with no precedent on any shipped screen, or a change to the page's hierarchy. |
+| **3. New page or layout, design established** | [rung](#the-precedence-ladder) 1 or 2 matches | Make mockups that match the shipped design. Capture screenshots of the two or three shipped pages closest in purpose and attach them to every image prompt as style references, together with the `DESIGN.md` tokens. The options vary in composition only. |
+| **4. No established design** | rung 3 or 4 matches | Explore the direction with the user before any image: the audience, the mood, reference products or sites, and what to avoid. Then make up to four options that differ in direction, and change them round by round until the user picks one. |
+
+A project rule that asks for an approved mockup before new UI binds tiers 3 and 4. A tier 2 change reuses shipped UI, so it builds without one unless the rule names small changes too.
+
+State the result in one line with its reason, for example `Mockup: skipped, tier 2, the expired state reuses the cart line's warning style`. A plan records the line as a Design decisions row; a build reports it in the hand-off.
 
 ## The anti-slop catalog
 
