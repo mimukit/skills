@@ -275,7 +275,7 @@ Every rule for what prints, where, and in what order lives in this table. The sn
 
 > Saved to `docs/status/NNNN-status-<repo-slug>-YYYY-MM-DD.md` · scratch file, gitignored, not committed.
 
-Say `untracked` in place of `gitignored` when the [write rules](#write-rules) skipped the `.gitignore` line.
+Say `untracked` in place of `gitignored` when the [write rules](#write-rules) could not write the exclude line.
 
 **Skip only when asked** ("no file", "just print it"), and print the dashboard alone. A skip applies to that run only, unless the user or the repo's agent-guide file (`CLAUDE.md` or an equivalent) makes it standing. Skip silently when there's no writable filesystem (below).
 
@@ -338,10 +338,10 @@ statuskit writes local state only, and this table is the complete list. Nothing 
 | Write | When | Gate |
 |---|---|---|
 | The snapshot, `docs/status/NNNN-status-<slug>-YYYY-MM-DD.md` (a `Write`) | Every run, unless the user asked to skip it or no filesystem is writable. Creates `docs/status/` when missing. | None. Say where it went in the saved line. |
-| One `docs/status/` line appended to the root `.gitignore` (an `Edit`) | Before the first snapshot, only when a root `.gitignore` exists and `git check-ignore -q docs/status/x.md` fails. With no root `.gitignore`, create none: the snapshot stays untracked. | None. Say it in the saved line. |
+| One `docs/status/` line appended to the repository's local exclude file: `printf 'docs/status/\n' >> "$(git rev-parse --git-common-dir)/info/exclude"` | Before the first snapshot, only when `git check-ignore -q docs/status/x.md` fails. The exclude file is never tracked or committed, and every worktree shares it, so no tracked file changes. | None. Say it in the saved line. |
 | One declaration sentence appended to an existing agent-guide file (an `Edit`) | Only from [the declaration offer](declaration.md), on an empty-array unknown reading. | A preview and the user's OK. |
 | `git fetch origin <base>`, which writes under `.git` only (the remote-tracking ref `origin/<base>`, `FETCH_HEAD`, and the fetched objects), never a local branch or the working tree | Only in the snapshot serial scan, when the origin source is not skipped. | None. |
 
-`Edit` makes only those two appends. On a host that strips it, the snapshot stays untracked and [the declaration offer](declaration.md) prints the line for the user to place.
+`Edit` makes only the declaration append, and the exclude line is the one shell append. When the exclude write fails, the snapshot stays untracked. On a host that strips `Edit`, the declaration stays unwritten and [the declaration offer](declaration.md) prints the line for the user to place.
 
 **No filesystem?** Print the snapshot as a codeblock with the canonical `docs/status/NNNN-status-<repo-slug>-YYYY-MM-DD.md` path, with `0001` when you can't list their snapshots, so the user can save it themselves.
