@@ -30,7 +30,7 @@ Four rungs. **Take the first that matches, and say which one it was before writi
 
 | Rung | Matches when | What it constrains |
 |---|---|---|
-| **1. `DESIGN.md`** | a `DESIGN.md` exists at the repo root | its tokens *are* the palette, type scale, spacing, and radii. Full stop. Its Do's and Don'ts are the voice rules for UI copy. |
+| **1. `DESIGN.md`** | the app that owns the screen has a `DESIGN.md`: the nearest one walking up from the screen's code, such as `apps/admin/DESIGN.md` in a monorepo, else the one at the repo root | its tokens *are* the palette, type scale, spacing, and radii. Full stop. Its Do's and Don'ts are the voice rules for UI copy. |
 | **2. The shipped components** | a component directory, a `components.json`, or a token home (`@theme`, `:root` custom properties, a theme config) | the existing Button is the Button. Read three or four real components and match their composition, naming, and spacing habits. |
 | **3. The subject's own world** | neither of the above, but the product is knowable through the README, a context file, route names, domain models, or the actual thing being built | the product's materials, vocabulary, and artifacts. A tool for a print shop should not look like a tool for a hedge fund. |
 | **4. Stack defaults** | greenfield and the subject is genuinely opaque | the house default below, declared out loud as a default rather than a choice. |
@@ -85,12 +85,16 @@ When the subject is unclear at rung 3 or 4, infer it from whatever the repo show
 |---|---|---|
 | **1. Approved reference** | the plan or issue records an approved mockup or another visual reference | Build to it. Make no new images. |
 | **2. Change on an existing page** | the change adds or alters a state, field, button, column, message, or section inside a shipped page | Skip the mockup when the page's own components and styles answer every visual choice. The user judges the built result in the browser. Make a mockup only for a choice the page leaves open and the user would want to make: a new layout region, a component with no precedent on any shipped screen, or a change to the page's hierarchy. |
-| **3. New page or layout, design established** | [rung](#the-precedence-ladder) 1 or 2 matches | Make mockups that match the shipped design. Capture screenshots of the two or three shipped pages closest in purpose and attach them to every image prompt as style references, together with the `DESIGN.md` tokens. The options vary in composition only. |
+| **3. New page or layout, design established** | [rung](#the-precedence-ladder) 1 or 2 matches | Make mockups that match the shipped design. Capture the two or three shipped pages closest in purpose from the running app, and make each image an edit of the closest capture, with the `DESIGN.md` tokens beside it. Follow [the same-job screen](#the-same-job-screen) when one exists. Otherwise the options vary in composition only. |
 | **4. No established design** | rung 3 or 4 matches | Explore the direction with the user before any image: the audience, the mood, reference products or sites, and what to avoid. Then make up to four options that differ in direction, and change them round by round until the user picks one. |
 
 A project rule that asks for an approved mockup before new UI binds tiers 3 and 4. A tier 2 change reuses shipped UI, so it builds without one unless the rule names small changes too.
 
 State the result in one line with its reason, for example `Mockup: skipped, tier 2, the expired state reuses the cart line's warning style`. A plan records the line as a Design decisions row; a build reports it in the hand-off.
+
+### The same-job screen
+
+A shipped screen does the same job when it has the same shape of task: a create flow or wizard, a list, a detail page, a settings table. When one exists, the new screen copies its layout, components, and flow, and the options vary only where that screen gives no answer. Each image is an edit of that screen's capture, the base input image, and only the content area changes. The image prompt describes content and behavior only, and the base image carries the layout, the colors, and the component styles. A mockup image from an earlier round is never a reference, approved or not, because mockups drift from the built UI.
 
 ## The anti-slop catalog
 
@@ -200,7 +204,7 @@ Use what is **already present**, in this order: a browser-automation tool the en
 
 Read facts with an evaluate call (text, a computed style, an element count) before anything else. Take a snapshot with no image by default. Use an image only for the visual judgment itself, and save it to a file when the user must see it.
 
-**Never install a browser. Never start a dev server you weren't told to start. Never seed data.**
+**In the pixel pass, never install a browser, never start a dev server you weren't told to start, and never seed data.** Mockup reference capture runs under its own rule in [mockup mode](modes/mockup.md).
 
 ## Degrade loudly
 
