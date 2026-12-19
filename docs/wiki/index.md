@@ -42,7 +42,7 @@ Each name links to the skill's `SKILL.md`, the one source for what it does, its 
 [`seokit`](../../skills/seokit/SKILL.md)
 
 **Context & Handoffs**
-[`handoffkit`](../../skills/handoffkit/SKILL.md) · [`domainkit`](../../skills/domainkit/SKILL.md) · [`statuskit`](../../skills/statuskit/SKILL.md)
+[`handoffkit`](../../skills/handoffkit/SKILL.md) · [`domainkit`](../../skills/domainkit/SKILL.md) · [`statuskit`](../../skills/statuskit/SKILL.md) · [`catchupkit`](../../skills/catchupkit/SKILL.md)
 
 **Skill & Prompt Authoring**
 [`skillkit`](../../skills/skillkit/SKILL.md) · [`promptkit`](../../skills/promptkit/SKILL.md) · [`retrokit`](../../skills/retrokit/SKILL.md)

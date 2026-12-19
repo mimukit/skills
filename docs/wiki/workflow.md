@@ -9,7 +9,8 @@ If you only remember one thing: **[`statuskit`](../../skills/statuskit/SKILL.md)
 ## The loop at a glance
 
 ```
-   ORIENT   statuskit ──▶ one next move, routed to the kit that does it
+   ORIENT   statuskit  ──▶ one next move, routed to the kit that does it
+            catchupkit ──▶ one old branch: drop · trim · continue · rewrite
             ▼
    DECIDE   validatekit  ──▶ validated / unproven / contradicted
             researchkit  ──▶ one recommended option, with cited evidence
@@ -40,6 +41,8 @@ The same loop, rendered (GitHub only — the ASCII above is what an agent or ter
 ```mermaid
 flowchart TD
     ST["statuskit<br>read-only sweep · crowns one next move"]
+    CU["catchupkit<br>old branch: still needed? drop or bring up to date"]
+    ST -.-> CU
 
     subgraph decide["DECIDE"]
         direction LR
@@ -111,7 +114,7 @@ Its ladder, when `gh` is available:
 | 3 † | an in-progress issue whose branch you're on | `implementkit` |
 | 4 | orphaned uncommitted or unpushed work | `commitkit`, which commits and pushes |
 | 5 | a stash | `gitkit rescue`, or drop it |
-| 6 | an unmerged local feature branch | `gitkit clean` |
+| 6 | an unmerged local feature branch | `catchupkit <branch>`, which drops it or brings it up to date |
 | 7 † | a stale-tracker signal | `issuekit sync` |
 | 8 † | a `ready` issue, or a startable `stacked` one, waiting | `issuekit start`, then `implementkit` |
 | 8b | **no tracker:** the next unbuilt phase of the newest plan | `implementkit` |
@@ -127,6 +130,10 @@ Its ladder, when `gh` is available:
 **† fires only when the project actually tracks work in GitHub Issues.** That is a policy fact rather than a capability one, so `gh` answering proves nothing: a repo can have Issues enabled and full of user bug reports while every planned change lives in Linear. statuskit resolves it explicitly — the prompt, then the repo's agent-guide file, then detection, then unknown — and it is the only skill in the collection that does. Seven of these sixteen rungs turn on the answer, which is why rung 8b exists: without it a trackerless project falls past every issue rung and gets crowned nothing.
 
 Without `gh` it falls back to a eight-rung git-only ladder over the same shape: uncommitted work, unpushed commits, a stash, an unmerged branch, a doc awaiting review, the newest plan on disk, "start something", then the `CONTEXT.md` check. No repo yet? The move is `plankit`.
+
+### catchupkit — is this old branch still needed?
+
+[`catchupkit`](../../skills/catchupkit/SKILL.md) works on one old branch, worktree, or PR, and statuskit's rung 6 routes to it. It rebuilds what the work was for from the issue, the PR, plans, handoffs, and commits, then checks whether the work already landed (including squash merges), whether the problem still exists on the base, and whether the base moved under the code. The verdict is DROP, TRIM, CONTINUE, or REWRITE. After one confirmation it closes your own PR and issue and removes the branch through gitkit's drop exception, which keeps a backup ref, or it syncs the branch onto the latest base. It ends with a short brief: what the work is, where it stands, what is left, and the next kit.
 
 ## Phase 1 — Decide
 
