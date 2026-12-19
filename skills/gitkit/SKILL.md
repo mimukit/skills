@@ -142,7 +142,7 @@ git -C "$REPO" branch -d "$BRANCH"
 - **One confirmation per removal.** A list of worktrees and branches takes one answer per row, never one answer for the set.
 - **A prepared worktree runs its teardown first.** When the `gitkit-prepared` marker exists and the worktree declares `teardown:`, run it after the dirty check and the confirmation, before `git worktree remove`. A failed teardown keeps the worktree and reports the failure. [Teardown](./prepare.md#teardown) holds the procedure.
 
-**The squash exception is the only `-D` gitkit runs.** A squash-merged branch never passes `-d`, because the squash commit has no ancestry link back to the branch. Use `-D` only when `gh` reports a merged pull request for the branch and that pull request's `headRefOid` equals the local branch tip:
+**gitkit runs `-D` under two exceptions only: squash and drop.** A squash-merged branch never passes `-d`, because the squash commit has no ancestry link back to the branch. Use `-D` only when `gh` reports a merged pull request for the branch and that pull request's `headRefOid` equals the local branch tip:
 
 ```sh
 gh pr list --head "$BRANCH" --state merged --json number,headRefOid --jq '.[0]'
@@ -150,6 +150,19 @@ git -C "$REPO" rev-parse "$BRANCH"     # must equal headRefOid, or -D is off the
 ```
 
 A tip that moved after the merge holds commits the merge never saw, so the branch stays and the report names it. Name the pull request number in that row's confirmation.
+
+**The drop exception deletes a branch whose work is obsolete but never merged.** A caller such as catchupkit reaches it only with a DROP verdict that the human confirmed. It lifts the `gitkitCreated` rule for the branch, and the worktree rules above still hold. Save the tip first, so the drop costs one command to undo:
+
+```sh
+git -C "$REPO" update-ref "refs/gitkit/dropped/$BRANCH" "$BRANCH"
+git -C "$REPO" branch -D "$BRANCH"
+```
+
+- **The row confirmation names what goes.** List each commit that is not on `origin/$BASE` (`git log --oneline "origin/$BASE..$BRANCH"`) and the backup ref.
+- **A kept worktree keeps the branch.** When the worktree stays (dirty, adopted, or a failed teardown), the branch stays too, and the report names both.
+- **The remote branch goes only after its pull request is closed.** Save its tip as `refs/gitkit/dropped/origin/$BRANCH` when it differs from the local tip, then run `git push origin --delete "$BRANCH"`. Never delete the head of an open pull request.
+- **Never overwrite a backup ref.** When `refs/gitkit/dropped/$BRANCH` exists, add `-2`, `-3`, and so on.
+- **Undo** is `git branch "$BRANCH" "refs/gitkit/dropped/$BRANCH"`. Name it in the report.
 
 **The merged-PR exception lifts the marker rule and the confirmation rule for one PR's own workspace.** When a human tells a caller to merge or close one pull request, and the caller then sees it merged, that instruction is the confirmation to remove the worktree of the PR's head branch and the local head branch. They go whether gitkit created them or not, with no further prompt. The caller passes the PR number, and the exception reaches that one branch and its worktree only. These guards still hold, and each one keeps its item and names it in the report:
 
