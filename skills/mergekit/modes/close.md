@@ -19,7 +19,7 @@ Take the Merge path or the [Fix path](#fix-path), whichever verdict the reviewer
    - The local HEAD differs from the PR's `headRefOid`, or the worktree has uncommitted changes.
 
    Name what you found in the question, and offer the PR you would pick. Ends when one open PR is resolved, or on the reviewer's answer.
-2. **Confirm only on a doubt**, per [Never merge automatically](../SKILL.md#never-merge-automatically). A direct instruction to merge or close this PR is the confirmation, so do not ask again. Bind it to a head SHA: the reviewed head that [`start`](./start.md#1-resolve-the-head) recorded, or else the `headRefOid` you read now. Ask, naming the PR number, title, and head SHA, only when one of these is true:
+2. **Confirm only on a doubt**, per [Never merge automatically](../SKILL.md#never-merge-automatically). A direct instruction to merge or close this PR approves the merge and the landing that issuekit runs after it, so ask no second time. Before the merge, print one line that names that whole scope, for example `merge #10 at a1b2c3d → close #42, update its dependents, remove the worktree issue-42-add-sso-login, delete the QA screenshots of its plans in ~/qakit/`. A "keep the worktree" or "keep the branch" in the instruction removes that part. Bind it to a head SHA: the reviewed head that [`start`](./start.md#1-resolve-the-head) recorded, or else the `headRefOid` you read now. Ask, naming the PR number, title, and head SHA, only when one of these is true:
 
    - The instruction is not a direct merge ask, for example "looks fine?" or "what do you think".
    - The instruction covers more than one PR, for example "merge them all".
