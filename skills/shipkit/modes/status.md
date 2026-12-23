@@ -14,19 +14,58 @@ For one project with the verdict `UNKNOWN`, look for the live commit in the proj
 
 `status all` skips this step and leaves each unknown row as it is.
 
-### 3. Hand off
+### 3. Summarize the pending work
 
-Print the script's block or table unchanged in a code fence. For one project, add up to three sentences that say what the pending work gives the users. Carry every note into the reply. A `stale` note means that the count is old. A `rolled back` note means that a repair seems to be on the base, so name the commit and ask the user to confirm the repair before a deploy.
+Turn the script's commit list into short summaries of what each group of people gets. Read a commit's body or diff when its subject does not say what changes for them.
 
-| Verdict | Meaning | Next move to crown |
-|---|---|---|
-| `STUCK` | A release tag exists that no deploy carries. | Finish it: `shipkit` resumes that version. |
-| `HOLD` | The live version is a rollback, and the base still ships the work that failed. | Revert or fix that commit on the base. Do not deploy yet. |
-| `DEPLOY` | A feature, a fix, a migration, or a commit with no type is pending. | `shipkit`. |
-| `UNKNOWN` | No evidence names the live commit. | Find or record the live commit. |
-| `MINOR` | Only docs, tests, refactors, or chores are pending. | Wait for the next feature or fix. |
-| `LIVE` | Nothing is pending. | There is no next step. |
+- Group by who gets the change: **Customers**, **Staff**, and **System**, or the names that fit the project, such as **Users** and **Developers**. Leave out an empty group.
+- Write a maximum of three bullets for each group, with the largest change first. Combine related commits into one bullet, and keep each bullet under 12 words.
+- Write the result, not the commit: "Reset a password from the login page", with no hash, type, or scope. Put changes that only a developer of the project sees last, or leave them out.
 
-- **What changed.** Say that nothing changed except the fetched refs.
-- **Where it landed.** The reply is the only output. `status` writes no file.
-- **Next.** Crown one move from the table. For `status all`, crown the first row, and give its path.
+This step is done when every listed feature, fix, and commit with no type is in a bullet, or you left it out as minor. `status all` skips this step.
+
+### 4. Hand off
+
+Print the layout below as Markdown, not in a code fence. The script's raw output and its commit list stay out of the reply. Print the commit list only when the user asks for it.
+
+```markdown
+### 🟡 Deploy: 20 features and 10 fixes are not live
+
+**<project>** · live `v0.14.0`, 2 days ago · 47 commits pending · 1 open PR
+
+**Customers**
+- Reset a password from the login page
+- Trace an API request to its messages
+
+**Staff**
+- Organization detail page, with role and API key changes
+
+**System**
+- Failing SMS providers stop and recover automatically
+
+**⚠️ 5 migrations:** `0058` to `0062` (request ID, SMS provider health, message expiry)
+
+**Note:** <each note from the script>
+
+**Next:** `/shipkit`
+```
+
+- The headline is the mark, the verdict, and the reason. Take each number from the script.
+- Name the evidence after the live version when it is not a deploy tag, such as `live v1.2.0 (release tag)`.
+- Leave out a line that has nothing to say: no migrations, no notes, or no open PRs. Write "open PRs not checked" when the script says so.
+- `LIVE` is the headline, the project line, and any note.
+
+Carry every note into the reply. A `stale` note means that the count is old. A `rolled back` note means that a repair seems to be on the base, so name the commit and ask the user to confirm the repair before a deploy.
+
+| Verdict | Headline | Meaning | Next move to crown |
+|---|---|---|---|
+| `STUCK` | 🔴 Stuck | A release tag exists that no deploy carries. | Finish it: `shipkit` resumes that version. |
+| `HOLD` | 🔴 Hold | The live version is a rollback, and the base still ships the work that failed. | Revert or fix that commit on the base. Do not deploy yet. |
+| `DEPLOY` | 🟡 Deploy | A feature, a fix, a migration, or a commit with no type is pending. | `shipkit`. |
+| `UNKNOWN` | ⚪ Unknown | No evidence names the live commit. | Find or record the live commit. |
+| `MINOR` | 🟢 Minor | Only docs, tests, refactors, or chores are pending. | Wait for the next feature or fix. |
+| `LIVE` | 🟢 Live | Nothing is pending. | There is no next step. |
+
+**`status all`** prints one Markdown table with a row for each project, in the script's order. Its columns are the project, the headline word with its mark, the live version with its age, the pending features and fixes, the migrations, and the note. Put the script's count of repositories below it. Then crown the first row as the next move, and give its path.
+
+`status` writes no file, so the reply has no line for what changed or where it landed.

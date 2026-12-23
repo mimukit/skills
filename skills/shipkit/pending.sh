@@ -16,7 +16,7 @@ set -uo pipefail
 
 FETCH_LIMIT=${SHIPKIT_FETCH_LIMIT:-30}   # seconds for each network call
 JOBS=8                                   # repositories surveyed at once
-LIST_MAX=30                              # commit subjects printed in detail
+LIST_MAX=200                             # commit subjects printed in detail
 RELEASE_RE='^v?[0-9]+\.[0-9]+\.[0-9]+$'
 NOW=$(date +%s)
 
