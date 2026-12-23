@@ -113,7 +113,7 @@ On an `--allow-empty` release, list the omitted commits under **Other**. Render 
 
 ### 4. Preview and confirm
 
-The preview is mandatory and always renders. `release preview` ends here having mutated nothing; `release` waits for a confirmation here and mutates nothing until it gets one. A bare `shipkit` run passes this gate with its own go-ahead, when its proposal showed this version and this changelog. The gate has no other exemption: a run with nobody to answer, such as an unattended pipeline, stops here.
+The preview is mandatory and always renders. `release preview` ends here having mutated nothing; `release` asks for a confirmation here, as [The go-ahead](../SKILL.md#the-go-ahead) says, and mutates nothing until it gets one. A bare `shipkit` run passes this gate with its own go-ahead, when its proposal showed this version and this changelog. The gate has no other exemption: a run with nobody to answer, such as an unattended pipeline, stops here.
 
 Lead with the path, then the facts:
 

@@ -48,8 +48,11 @@ bash <skill-dir>/pending.sh --history [<repo>]    # the deploys, and the last go
 
 **Nothing leaves the machine before the user approves the proposal.** That covers a pushed commit or tag, a release, a migration, a deploy, and a rollback. Fetches, reads, and the project's own dry runs need no approval. Read what a dry run does first: one that changes a database, a remote, or a secret store needs approval like any other command.
 
-- A go-ahead is a message that comes after the proposal. The request that started the run is never one.
+- **Ask with the host's question tool when it has one**, such as `AskUserQuestion`, so that the user approves with one click. Print the full proposal first, in a way that the user sees before the question opens. Without such a tool, end the reply with the question as text.
+- **Ask one question that covers the whole proposal.** It stands on its own, because the dialog can hide the proposal: name the action, the version, the short SHA, what it deploys to, each migration, and any required environment key that is not confirmed as set. Mark a migration that drops, renames, or rewrites data.
+- Offer **Approve all** first, with a description that says what runs, migrations included. Offer **Do not run** last. Between them, offer a smaller scope only when the runbook supports it and it is safe, such as a release with no deploy.
+- A go-ahead is an approving option that the user picks, or a message that approves, and it comes after the proposal. The request that started the run is never one. A closed, empty, or timed-out question is not one either. Treat a typed answer as a message, and ask again when it changes the plan.
 - It binds to the commit SHA in the proposal and covers each listed command once. A new commit, a changed command, or a failed command ends it: show what differs and ask again. Two differences are part of the plan: the release commit that the run itself adds on top of that SHA, and the time in a tag name.
-- Name each migration in the question itself. When the runbook wants a separate yes for something, such as a migration, ask that as its own question in the same message. An answer that does not cover it leaves it unapproved.
+- Split the question only when the runbook says that something needs a separate yes. Then ask both in the same question call. An answer that does not cover an item leaves it unapproved.
 - A run with nobody to answer stops at the proposal.
 - Report a missing credential or environment value by its key name. Never print a value. When the host blocks a read of a secret file, respect that and list the check as not run.

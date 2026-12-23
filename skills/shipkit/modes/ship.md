@@ -42,7 +42,7 @@ A resumed run still goes through [Preflight](#2-preflight) and [Propose](#3-prop
 - **Credentials and tools** for each command the run will use: `gh`, the platform login, the secret manager, and each binary the runbook names. A check that only reads, such as `whoami`, is enough. Confirm write access when a release or a secret needs it.
 - **Migrations.** Read the SQL of each new file. Mark a statement that drops, renames, or rewrites data, and one that the live code cannot run with.
 
-**A gate that one approved flag clears is not a blocker**, such as a migration gate. It goes into the proposal as a question.
+**A gate that one approved flag clears is not a blocker**, such as a migration gate. It goes into the proposal, and the go-ahead question names it.
 
 With a blocker, stop before you write any document. Hand off the whole list, each with the command or the person that clears it, then the pending work and the next version in short form. This step is done when every check above has a result, and a check that could not run is listed as not run.
 
@@ -59,7 +59,7 @@ Prepare the documents the runbook wants before the release. Then print one propo
 - every command that will run, in order, with its flags, and the tag that shipkit adds when the deploy command writes none;
 - how to go back. After this deploy, the rollback target is the version that is **live now**, which is the first row of `pending.sh --history`, and not its printed target. The migrations in this proposal stay applied after a rollback. When the live code cannot run on the new schema, say that a rollback will not work without more steps.
 
-Ask for the go-ahead under [The go-ahead](../SKILL.md#the-go-ahead) rules, and stop.
+Ask for the go-ahead under [The go-ahead](../SKILL.md#the-go-ahead) rules, and run nothing until the user approves. This step is done when the user has approved or declined the proposal.
 
 ### 4. Release
 

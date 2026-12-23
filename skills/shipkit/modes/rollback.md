@@ -20,7 +20,7 @@ Then read the runbook's rollback section when it has one, and ask what broke whe
 
 ### 3. Propose
 
-Print the live version, the target version, and the work that goes offline with it. List what the rollback does not undo: each migration by name, data written since the deploy, messages already sent, and the spent version number. List every command, the `rollback-*` tag included. Ask for the go-ahead under [The go-ahead](../SKILL.md#the-go-ahead) rules, and stop. A data restore is never part of this proposal. It loses writes, so it needs its own question and the runbook's own steps.
+Print the live version, the target version, and the work that goes offline with it. List what the rollback does not undo: each migration by name, data written since the deploy, messages already sent, and the spent version number. List every command, the `rollback-*` tag included. Ask for the go-ahead under [The go-ahead](../SKILL.md#the-go-ahead) rules, and run nothing until the user approves. A data restore is never part of this proposal. It loses writes, so it needs its own question and the runbook's own steps.
 
 ### 4. Roll back
 
