@@ -1,6 +1,6 @@
 # Plan: shipkit, see what is not live yet and take it to production
 
-**Status, 2026-12-23:** Phase 1 is built. The user chose the name `shipkit`, the rename of `releasekit` in place of a new skill, and the `rollback-*` tag.
+**Status, 2026-12-23:** All four phases are built. The user chose the name `shipkit`, the rename of `releasekit` in place of a new skill, and the `rollback-*` tag.
 
 ## Context
 
@@ -57,8 +57,6 @@ Five Haiku subagents read 20 session transcripts from 2026-12-06 to 2026-12-20: 
 | `hotfix` | Branches from the live commit, ships only the fix, then brings it back to the base. | `main` often holds dozens of commits that should not go out with an urgent fix. | After "go" |
 | `rollback` | Finds the last good deploy, states what a rollback cannot undo, and rolls back. | No transcript shows one. It is here because a failed deploy is the worst time to work out the steps. | After "go" |
 
-Until Phase 2 ships, a bare `shipkit` runs `status`, so no command promises a deploy it cannot do.
-
 Stakeholder summaries and walkthroughs stay in the project runbook. The bare run makes whatever documents that runbook asks for.
 
 ### What `status` prints
@@ -68,18 +66,19 @@ growaloy   live v0.14.0, 2 days ago (deploy-20261221-1341)
 Pending    32 commits: 15 features, 8 fixes, 9 other. 5 new migrations.
 Open PRs   3, not counted above
 Verdict    DEPLOY: users are waiting on 23 changes
-Next       the project's deploy runbook, or shipkit release
+Next       shipkit
 ```
 
-The verdict is one of five:
+The verdict is one of six:
 
 - **LIVE**: nothing is pending.
 - **MINOR**: only docs, tests, or chores are pending.
 - **DEPLOY**: at least one feature, fix, or performance change is pending.
 - **STUCK**: a release tag exists that no deploy carries. This is the growaloy v0.12.0 case.
+- **HOLD**: the live version is a rollback, and the base still ships the work that failed. A test run added this one, because `status` said DEPLOY for a commit that had just been rolled back.
 - **UNKNOWN**: no source names the live commit.
 
-`status all` looks at the git repos beside the current project's main checkout and keeps those with a deploy tag, a release tag, or a deploy command. It fetches them in parallel with a time limit for each, then sorts by STUCK, DEPLOY, UNKNOWN, MINOR, LIVE. Inside DEPLOY, the oldest pending fix comes first.
+`status all` looks at the git repos beside the current project's main checkout and keeps those with a deploy tag, a release tag, or a deploy command. It fetches them in parallel with a time limit for each, then sorts by STUCK, HOLD, DEPLOY, UNKNOWN, MINOR, LIVE. Inside DEPLOY, the oldest pending fix comes first.
 
 ## Approach
 
@@ -90,7 +89,7 @@ The verdict is one of five:
 
 Done when: the Check above passes; scratch repos produce all five verdicts; a scratch repo with a cherry-picked hotfix does not count it twice; a repo with an unreachable remote prints "stale since"; and `git status --porcelain` is unchanged in every surveyed repo.
 
-### Phase 2: the bare `shipkit` run and `check`
+### Phase 2: the bare `shipkit` run and `check` (built)
 
 - The bare run finds the project runbook and follows it. With no runbook but a deploy command, it wraps that command in the proposal and the "go". With no release command, it uses `shipkit release`.
 - Preflight lists every blocker at once: tree, sync, CI, production environment, credentials, migrations, and tools the runbook needs.
@@ -100,14 +99,14 @@ Done when: the Check above passes; scratch repos produce all five verdicts; a sc
 
 Done when: on a scratch repo with a stub deploy command, a missing environment value stops the run with no tag created; a commit pushed after the proposal causes a second question; a run killed after the tag resumes at the deploy with the same version; and dry runs on growaloy and unishopr-reborn follow each project's own runbook.
 
-### Phase 3: `hotfix` and `rollback`
+### Phase 3: `hotfix` and `rollback` (built)
 
 - `hotfix` uses gitkit for the branch and falls back to plain git from the live commit. The project's rule for returning the fix to the base wins.
 - `rollback` never moves or deletes a deploy tag. It adds an annotated `rollback-<UTC yyyymmdd-hhmm>` tag on the commit that is live again, so `status` stays correct. It names each migration that the rollback does not undo.
 
 Done when: on a scratch repo, a hotfix ships without the pending commits on the base; after a rollback, `status` names the restored commit as live; and the existing deploy command still finds its own `deploy-*` tag.
 
-### Phase 4: fit it into the collection
+### Phase 4: fit it into the collection (built)
 
 - The rename in `skills.sh.json`, `README.md`, and the wiki pages is done with Phase 1. Update them again for each new mode, then run `make cheatsheet`.
 - Add the pending count to statuskit's dashboard and to the hand-off of `mergekit`, so the user sees it without asking.
@@ -117,7 +116,7 @@ Done when: `make lint` passes, no live page routes to `releasekit`, and the trig
 
 ## Reminder outside the skill
 
-`status` helps only when somebody runs it, and forgetting is the original problem. After Phase 1, schedule `status all` once each morning on the devaloy box and report only STUCK and DEPLOY rows. That schedule belongs in the box config, because skill text stays host-neutral.
+The user declined a scheduled morning `status all` on 2026-12-23 and runs `status` by hand. The not-live count in statuskit and in the `mergekit close` hand-off is the only reminder.
 
 ## Non-goals
 
