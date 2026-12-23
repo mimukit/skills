@@ -4,13 +4,7 @@
 
 ### 1. Count
 
-Run `pending.sh` from this skill's directory. It fetches, finds the live commit, and does the arithmetic, so report its numbers and never recount by hand.
-
-```sh
-bash <skill-dir>/pending.sh               # this project
-bash <skill-dir>/pending.sh --all         # `status all`: the repos beside this project's main checkout
-bash <skill-dir>/pending.sh --all <dir>   # `status all` in a directory the user names
-```
+Run `pending.sh`, or `pending.sh --all` for `status all`. When the user names a directory, pass it.
 
 This step is done when the script has printed a verdict for the project, or a row for each project that has a release or deploy history.
 
@@ -22,16 +16,17 @@ For one project with the verdict `UNKNOWN`, look for the live commit in the proj
 
 ### 3. Hand off
 
-Print the script's block or table unchanged in a code fence. For one project, add up to three sentences that say what the pending work gives the users. Carry every note into the reply: a `stale` note means that the count is a minimum.
+Print the script's block or table unchanged in a code fence. For one project, add up to three sentences that say what the pending work gives the users. Carry every note into the reply. A `stale` note means that the count is old. A `rolled back` note means that a repair seems to be on the base, so name the commit and ask the user to confirm the repair before a deploy.
 
 | Verdict | Meaning | Next move to crown |
 |---|---|---|
-| `STUCK` | A release tag exists that no deploy carries. | Finish the deploy of that version. Do not cut a new one. |
-| `DEPLOY` | A feature, a fix, a migration, or a commit with no type is pending. | Release and deploy. |
+| `STUCK` | A release tag exists that no deploy carries. | Finish it: `shipkit` resumes that version. |
+| `HOLD` | The live version is a rollback, and the base still ships the work that failed. | Revert or fix that commit on the base. Do not deploy yet. |
+| `DEPLOY` | A feature, a fix, a migration, or a commit with no type is pending. | `shipkit`. |
 | `UNKNOWN` | No evidence names the live commit. | Find or record the live commit. |
 | `MINOR` | Only docs, tests, refactors, or chores are pending. | Wait for the next feature or fix. |
 | `LIVE` | Nothing is pending. | There is no next step. |
 
 - **What changed.** Say that nothing changed except the fetched refs.
 - **Where it landed.** The reply is the only output. `status` writes no file.
-- **Next.** Crown one move from the table. For a release and deploy, name the project's own deploy skill or runbook when one exists, then its deploy command, then `shipkit release` for a project with neither. For `status all`, crown the first row, and give its path.
+- **Next.** Crown one move from the table. For `status all`, crown the first row, and give its path.

@@ -5,6 +5,7 @@
 #   pending.sh [--live <ref>] [<repo>]   one repository in detail (default: .)
 #   pending.sh --all [<dir>]             one row per releasable repository in <dir>
 #                                        (default: beside this repo's main checkout)
+#   pending.sh --history [<repo>]        the deploys, newest first, and the last good one
 #
 # --live names the live commit when a platform reports it and the repo cannot.
 #
@@ -57,6 +58,65 @@ last_fetch() {
 
 g() { git -C "$repo" "$@"; }
 
+# Migration files that <to> holds and <from> does not.
+new_migrations() {
+  g diff --no-renames --diff-filter=A --name-only "$1" "$2" \
+    | grep -E '(^|/)(migrations?|migrate)/.*\.(sql|py|rb|js|ts|php|go)$' \
+    | grep -vE '(__init__\.py|\.down\.sql|\.(test|spec)\.[jt]s)$'
+}
+
+# Commits that are live but sit off the base's first-parent line: a hotfix branch,
+# before or after its merge back.
+side_commits() {
+  local fork
+  fork=$(g rev-list --first-parent "$2" --not "$1" | tail -n 1)
+  if [ -n "$fork" ]; then fork=$(g rev-parse -q --verify "$fork^1") || return 0; else fork=$2; fi
+  g rev-list --no-merges "$1" --not "$fork"
+}
+
+patch_ids() { g diff-tree --stdin -p --root --no-ext-diff | git patch-id --stable; }
+
+# Pending commits whose change a hotfix already took live, as full SHAs. A copy has
+# the same patch, or the "cherry picked from" line that cherry-pick -x writes.
+already_live() {
+  local side ids id sha
+  side=$(side_commits "$1" "$2")
+  [ -n "$side" ] || return 0
+  ids=$(printf '%s\n' "$side" | patch_ids | cut -d' ' -f1)
+  g rev-list --no-merges "$1..$2" | patch_ids | while read -r id sha; do
+    grep -qxF "$id" <<<"$ids" && echo "$sha"
+  done
+  printf '%s\n' "$side" | g log --no-walk --stdin --format=%B \
+    | sed -n 's/^(cherry picked from commit \([0-9a-f]\{40,\}\))$/\1/p'
+}
+
+# The commit a rollback marker took offline: its Bad-commit line, else the marker before it.
+rolled_back_from() {
+  local bad
+  bad=$(g for-each-ref --format='%(contents)' "refs/tags/$1" | sed -n 's/^Bad-commit: *//p' | sed -n 1p)
+  [ -n "$bad" ] || bad=$(g for-each-ref --sort=-creatordate --format='%(refname:strip=2)' \
+    'refs/tags/deploy-[0-9]*' 'refs/tags/rollback-[0-9]*' | awk -v tag="$1" 'seen && !n++; $0 == tag { seen = 1 }')
+  [ -n "$bad" ] && g rev-parse -q --verify "$bad^{commit}"
+}
+
+fetch() {
+  export GIT_TERMINAL_PROMPT=0
+  if [ -z "${GIT_SSH_COMMAND:-}${GIT_SSH:-}" ] && [ -z "$(g config core.sshCommand)" ]; then
+    export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+  fi
+  local seen
+  seen=$(last_fetch)
+  limited git -C "$repo" fetch --quiet --no-recurse-submodules --tags origin >/dev/null 2>&1 </dev/null && return
+  # A local tag that differs from the remote one fails --tags but not a plain fetch.
+  if limited git -C "$repo" fetch --quiet --no-recurse-submodules origin >/dev/null 2>&1 </dev/null; then
+    add_note "some tags did not update"
+  elif [ -n "$seen" ]; then
+    add_note "stale since $(date -u -d "@$seen" +%Y-%m-%d 2>/dev/null || date -u -r "$seen" +%Y-%m-%d), fetch failed"
+  else
+    add_note "stale, fetch failed"
+  fi
+}
+
 resolve_base() {
   base=$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
   if [ -z "$base" ] || ! g rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
@@ -87,9 +147,9 @@ github_live() {
 # a release or a deploy.
 survey() {
   repo=$1 live_arg=${2:-}
-  notes= base= live= source= live_at= version= stuck= verdict= reason=
+  notes= bad= base= live= source= live_at= version= stuck= verdict= reason=
   total=0 feats=0 fixes=0 unparsed=0 other=0 migrations=0 oldest_fix= oldest= log= mig_files=
-  local seen has_deploy_cmd=0 t sha kind
+  local hold=0 dup has_deploy_cmd=0 t sha kind
 
   if ! g remote get-url origin >/dev/null 2>&1; then
     [ -n "$(g tag --list 'deploy-[0-9]*' 'rollback-[0-9]*' 'v[0-9]*')" ] || return 1
@@ -97,21 +157,7 @@ survey() {
   fi
 
   resolve_base
-  seen=$(last_fetch)
-  export GIT_TERMINAL_PROMPT=0
-  if [ -z "${GIT_SSH_COMMAND:-}${GIT_SSH:-}" ] && [ -z "$(g config core.sshCommand)" ]; then
-    export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
-  fi
-  if ! limited git -C "$repo" fetch --quiet --no-recurse-submodules --tags origin >/dev/null 2>&1 </dev/null; then
-    # A local tag that differs from the remote one fails --tags but not a plain fetch.
-    if limited git -C "$repo" fetch --quiet --no-recurse-submodules origin >/dev/null 2>&1 </dev/null; then
-      add_note "some tags did not update"
-    elif [ -n "$seen" ]; then
-      add_note "stale since $(date -u -d "@$seen" +%Y-%m-%d 2>/dev/null || date -u -r "$seen" +%Y-%m-%d), fetch failed"
-    else
-      add_note "stale, fetch failed"
-    fi
-  fi
+  fetch
   resolve_base
 
   [ "$(g rev-parse --is-shallow-repository)" = true ] && add_note "shallow clone, counts can be wrong"
@@ -168,10 +214,19 @@ survey() {
     t=$(g for-each-ref --sort=-creatordate --format='%(refname:strip=2)' refs/tags | grep -E "$RELEASE_RE" | sed -n 1p)
     if [ -n "$t" ] && [ -z "$(g tag --contains "$t" --list 'deploy-[0-9]*' 'rollback-[0-9]*')" ]; then stuck=$t; fi ;;
   esac
-  case $source in rollback-*) add_note "rolled back" ;; esac
+  case $source in rollback-*)
+    bad=$(rolled_back_from "$source")
+    if [ -z "$bad" ] || [ "$bad" = "$live" ]; then bad=; add_note "rolled back"
+    elif ! g merge-base --is-ancestor "$bad" "$base"; then bad=
+    elif g log --format=%s "$bad..$base" | grep -iE '^(revert|fix|hotfix)(\(|!|:)|^revert "' >/dev/null; then
+      add_note "$(g rev-parse --short "$bad") was rolled back, so check that ${base#origin/} repairs it"
+    else hold=1; fi ;;
+  esac
 
-  # --cherry-pick drops a base commit whose patch a hotfix already took live.
-  log=$(g log --cherry-pick --right-only --no-merges --format='%ct%x09%h%x09%s' "$live...$base" | LC_ALL=C tr -d '\000-\010\013-\037\177')
+  dup=$(already_live "$live" "$base" | tr '\n' ' ')
+  log=$(g log --no-merges --format='%H%x09%ct%x09%h%x09%s' "$live..$base" \
+    | awk -F'\t' -v dup="$dup" 'BEGIN { n = split(dup, d, " "); for (i = 1; i <= n; i++) skip[d[i]] = 1 } !($1 in skip)' \
+    | cut -f2- | LC_ALL=C tr -d '\000-\010\013-\037\177')
   if [ -n "$log" ]; then
     log=$(printf '%s\n' "$log" | awk -F'\t' -v OFS='\t' '{
       s = $3; for (i = 4; i <= NF; i++) s = s " " $i
@@ -195,15 +250,17 @@ survey() {
     done <<<"$log"
   fi
 
-  mig_files=$(g diff --no-renames --diff-filter=A --name-only "$live" "$base" \
-    | grep -E '(^|/)(migrations?|migrate)/.*\.(sql|py|rb|js|ts|php|go)$' \
-    | grep -vE '(__init__\.py|\.down\.sql|\.(test|spec)\.[jt]s)$')
+  mig_files=$(new_migrations "$live" "$base")
+  # The rolled-back deploy already applied its own migrations.
+  [ -n "$bad" ] && [ -n "$mig_files" ] && mig_files=$(grep -xF -f <(new_migrations "$bad" "$base") <<<"$mig_files")
   [ -n "$mig_files" ] && migrations=$(printf '%s\n' "$mig_files" | wc -l | tr -d ' ')
 
   t=$(g rev-list --count --no-merges "$base..refs/heads/${base#origin/}" 2>/dev/null || echo 0)
   [ "$t" -gt 0 ] && add_note "$(count "$t" "local commit") on ${base#origin/} not pushed"
 
   if [ -n "$stuck" ]; then verdict=STUCK reason="$stuck is tagged, but no deploy carries it"
+  elif [ "$hold" = 1 ]; then
+    verdict=HOLD reason="$(g rev-parse --short "$bad") was rolled back, and ${base#origin/} still ships it"
   elif [ "$total" -eq 0 ] && [ "$migrations" -eq 0 ]; then verdict=LIVE reason="nothing is pending"
   elif [ $((feats + fixes + unparsed + migrations)) -gt 0 ]; then
     verdict=DEPLOY reason="$(count "$feats" feature) and $(count "$fixes" fix es) not live"
@@ -243,11 +300,11 @@ print_detail() {
 # rank, sort key, then the visible columns
 print_row() {
   local rank key=9999999999 lived=-
-  case $verdict in STUCK) rank=1 ;; DEPLOY) rank=2 ;; UNKNOWN) rank=3 ;; MINOR) rank=4 ;; *) rank=5 ;; esac
+  case $verdict in STUCK) rank=1 ;; HOLD) rank=2 ;; DEPLOY) rank=3 ;; UNKNOWN) rank=4 ;; MINOR) rank=5 ;; *) rank=6 ;; esac
   # Inside a verdict: the oldest pending fix first, then the oldest pending commit.
   if [ -n "$oldest_fix" ]; then key="0$oldest_fix"; elif [ -n "$oldest" ]; then key="1$oldest"; fi
   [ -n "$live_at" ] && lived=$(age "$live_at")
-  case $verdict in STUCK|UNKNOWN) notes="$reason${notes:+; $notes}" ;; esac
+  case $verdict in STUCK|HOLD|UNKNOWN) notes="$reason${notes:+; $notes}" ;; esac
   if [ -n "$live" ]; then
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rank" "$key" "$(basename "$repo")" "$verdict" \
       "$version" "$lived" "$total" "$feats" "$fixes" "$migrations" "${notes:--}"
@@ -293,19 +350,62 @@ survey_all() {
   [ "$lost" -eq 0 ] || { echo "$lost repositories failed to report." >&2; return 1; }
 }
 
-all=0 live_opt= target= tmp=
+# Every deploy and rollback marker, and the commit a rollback would restore.
+# A deploy that a rollback marker follows is bad, so it is never the target. The
+# target is older than the first deploy of the live commit, so a second rollback
+# keeps going back.
+deploy_history() {
+  repo=$1 notes='' base=''
+  local rows last_sha='' last_tag='' target='' target_tag='' files
+  resolve_base; fetch
+  rows=$(g for-each-ref --sort=creatordate \
+    --format='%(refname:strip=2)%09%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)%09%(creatordate:unix)' \
+    'refs/tags/deploy-[0-9]*' 'refs/tags/rollback-[0-9]*')
+  [ -z "$notes" ] || echo "Note: $notes"
+  [ -n "$rows" ] || { echo "No deploy tag. Find the last good deploy on the platform."; return 0; }
+  IFS=$'\t' read -r last_tag last_sha _ <<<"$(printf '%s\n' "$rows" | tail -n 1)"
+  rows=$(printf '%s\n' "$rows" | while IFS=$'\t' read -r t sha at; do
+    case $t in rollback-*) state=$(rolled_back_from "$t") ;; *) state= ;; esac
+    printf '%s\t%s\t%s\t%s\n' "$t" "$sha" "$at" "$state"
+  done | awk -F'\t' -v OFS='\t' -v live="$last_sha" '
+    { tag[NR] = $1; sha[NR] = $2; at[NR] = $3; if ($4 != "" && $4 != $2) bad[$4] = 1 }
+    END {
+      for (first = 1; sha[first] != live; first++) ;
+      for (i = first - 1; i >= 1 && !t; i--) if (!(sha[i] in bad)) t = i
+      for (i = NR; i >= 1; i--)
+        print tag[i], sha[i], at[i], (i == NR ? "live now" : i == t ? "last good" : (sha[i] in bad) ? "rolled back" : "-") }')
+  printf '%s\n' "$rows" | sed -n 1,10p | while IFS=$'\t' read -r t sha at state; do
+    printf '%-24s  %s  %4s ago  %s\n' "$t" "$(g rev-parse --short "$sha")" "$(age "$at")" "$state"
+  done
+  IFS=$'\t' read -r target_tag target _ <<<"$(printf '%s\n' "$rows" | awk -F'\t' '$4 == "last good"')"
+  echo
+  [ -n "$target" ] || { echo "Rollback target: none. No good deploy is older than $last_tag."; return 0; }
+  echo "Rollback target: $target_tag ($(g rev-parse --short "$target"))"
+  files=$(new_migrations "$target" "$last_sha")
+  if [ -n "$files" ]; then
+    echo "Migrations a rollback leaves applied:"; printf '%s\n' "$files" | sed 's/^/  /'
+  else echo "Migrations a rollback leaves applied: none"; fi
+}
+
+all=0 hist=0 live_opt= target= tmp=
 while [ $# -gt 0 ]; do
   case $1 in
     --all) all=1 ;;
+    --history) hist=1 ;;
     --live) [ $# -ge 2 ] || die "--live needs a ref"; live_opt=$2; shift ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "unknown option $1" ;;
     *) [ -z "$target" ] || die "give one path"; target=$1 ;;
   esac
   shift
 done
 
-if [ "$all" = 1 ]; then
+[ $((all + hist)) -lt 2 ] || die "use --all or --history, not both"
+if [ "$hist" = 1 ]; then
+  [ -z "$live_opt" ] || die "--history reads the deploy tags, so it takes no --live"
+  target=$(git -C "${target:-.}" rev-parse --show-toplevel 2>/dev/null) || die "not a git repository"
+  deploy_history "$target"
+elif [ "$all" = 1 ]; then
   [ -z "$live_opt" ] || die "--live works on one repository"
   if [ -z "$target" ]; then
     target=$(common_dir .)

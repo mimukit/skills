@@ -29,8 +29,9 @@ If you only remember one thing: **[`statuskit`](../../skills/statuskit/SKILL.md)
             ▼
    LAND     mergekit start ──▶ mergekit close (runs issuekit close + sync)
             ▼
-   RELEASE  shipkit status  ──▶ what is not live yet, one project or all
-            shipkit release ──▶ changelog · tag · GitHub release   (when you're cutting one)
+   RELEASE  shipkit status ──▶ what is not live yet, one project or all
+            shipkit        ──▶ release · deploy · live checks, behind one go-ahead
+                               (+ check · hotfix · rollback · release)
 
             gitkit    ┄┄▶ worktree · setup · branch name · base ref · rebase vs merge · stacks
                           borrowed by issuekit start, prkit, mergekit, issuekit close
@@ -72,7 +73,7 @@ flowchart TD
         M1["mergekit start"] --> M2["mergekit close<br>runs issuekit close + sync"]
     end
 
-    RL["shipkit<br>status: what is not live yet<br>release: changelog · tag · GitHub release<br>per release, not per issue"]
+    RL["shipkit<br>status: what is not live yet<br>bare: release · deploy · live checks<br>per release, not per issue"]
 
     GK["gitkit<br>worktree · setup · branch name · base ref · rebase vs merge · stacks"]
     DK["domainkit<br>CONTEXT.md overview + glossary · ADRs<br>record · init · audit"]
@@ -117,6 +118,7 @@ Its ladder, when `gh` is available:
 | 5 | a stash | `gitkit rescue`, or drop it |
 | 6 | an unmerged local feature branch | `catchupkit <branch>`, which drops it or brings it up to date |
 | 7 † | a stale-tracker signal | `issuekit sync` |
+| 7b | merged features or fixes that no deploy carries | `shipkit` |
 | 8 † | a `ready` issue, or a startable `stacked` one, waiting | `issuekit start`, then `implementkit` |
 | 8b | **no tracker:** the next unbuilt phase of the newest plan | `implementkit` |
 | 8c † | a `needs-planning` issue | `grillkit`, then `issuekit triage` to promote it |
@@ -128,9 +130,9 @@ Its ladder, when `gh` is available:
 
 **Rung 0 is numbered zero because it is not really a rung.** It is the one documented override of the finish-first spine — everything below it is the actual ladder, read in order. If rung 0 fires most runs, `critical` has stopped meaning anything, and the real move is `issuekit triage`.
 
-**† fires only when the project actually tracks work in GitHub Issues.** That is a policy fact rather than a capability one, so `gh` answering proves nothing: a repo can have Issues enabled and full of user bug reports while every planned change lives in Linear. statuskit resolves it explicitly — the prompt, then the repo's agent-guide file, then detection, then unknown — and it is the only skill in the collection that does. Seven of these sixteen rungs turn on the answer, which is why rung 8b exists: without it a trackerless project falls past every issue rung and gets crowned nothing.
+**† fires only when the project actually tracks work in GitHub Issues.** That is a policy fact rather than a capability one, so `gh` answering proves nothing: a repo can have Issues enabled and full of user bug reports while every planned change lives in Linear. statuskit resolves it explicitly — the prompt, then the repo's agent-guide file, then detection, then unknown — and it is the only skill in the collection that does. Seven of these seventeen rungs turn on the answer, which is why rung 8b exists: without it a trackerless project falls past every issue rung and gets crowned nothing.
 
-Without `gh` it falls back to a eight-rung git-only ladder over the same shape: uncommitted work, unpushed commits, a stash, an unmerged branch, a doc awaiting review, the newest plan on disk, "start something", then the `CONTEXT.md` check. No repo yet? The move is `plankit`.
+Without `gh` it falls back to a nine-rung git-only ladder over the same shape: uncommitted work, unpushed commits, a stash, an unmerged branch, merged work that is not live, a doc awaiting review, the newest plan on disk, "start something", then the `CONTEXT.md` check. No repo yet? The move is `plankit`.
 
 ### catchupkit — is this old branch still needed?
 
@@ -319,11 +321,19 @@ After the merge, `issuekit close` is one action that closes the issue, unblocks 
 
 If the tracker has drifted more broadly — several PRs merged elsewhere whose issues are still open — run `issuekit sync`, which sweeps everything and touches no worktree.
 
-### shipkit — see what is not live, and turn merged work into a version
+### shipkit — take merged work to production
 
-`shipkit status` counts what merged since the last deploy and gives one verdict: STUCK, DEPLOY, UNKNOWN, MINOR, or LIVE. `shipkit status all` ranks every project beside this one, which is how you find the project you forgot. Both fetch, read refs, and change nothing else. A bare `shipkit` runs `status`. The deploy itself stays with the project's own runbook or deploy command.
+[`shipkit`](../../skills/shipkit/SKILL.md) starts where the merge ends, because merged work is not live work. It runs per release, not per issue.
 
-[`shipkit release`](../../skills/shipkit/modes/release.md) is the end of the line, and the only step here that runs **per release rather than per issue** — several trips around the loop usually land before you cut one. It reads back the tax `commitkit` collects on every commit: the type, the scope, and the `!` marker are exactly the inputs a semver bump and a changelog are computed from. It resolves the range since the last release tag, derives the version, renders one Keep a Changelog section, bumps the manifest, tags it, and publishes the GitHub release.
+- **`shipkit status`** counts what merged since the last deploy and gives one verdict: STUCK, HOLD, DEPLOY, UNKNOWN, MINOR, or LIVE. `shipkit status all` ranks every project beside this one, which is how you find the project you forgot.
+- **`shipkit`**, with no mode, does the whole job. It runs every check that can run before the release, prints one proposal, and waits for your go-ahead. Then it releases, deploys, runs the live checks, and marks the deploy with a tag. When an earlier run stopped part way, it resumes that version.
+- **`shipkit check`** answers "is this fix live?" and walks you through the live checks that need a login, a payment, or a phone.
+- **`shipkit hotfix`** ships one fix from the live commit, and then brings it back to the base.
+- **`shipkit rollback`** puts the last good deploy back. It names the migrations that stay applied, and it leaves a `rollback-*` tag so `status` stays correct.
+
+The project's own runbook or deploy skill owns the commands and the gates. shipkit follows it and adds the order and the go-ahead. The go-ahead binds to one commit, so a commit that lands after the proposal brings a second question. `statuskit` and `mergekit close` print the not-live count, so you see it without asking.
+
+**`shipkit release`** cuts a version and stops there. A bare `shipkit` uses the same procedure in a project with no release command. It reads back the tax `commitkit` collects on every commit: the type, the scope, and the `!` marker are exactly the inputs a semver bump and a changelog are computed from. It resolves the range since the last release tag, derives the version, renders one Keep a Changelog section, bumps the manifest, tags it, and publishes the GitHub release.
 
 It is one procedure with two exits. `shipkit release preview` stops after the preview having mutated nothing; `shipkit release` waits at that same preview for your confirmation. That gate has no exemption, which is why it sits outside `afkkit`'s span: a version number is spent permanently, so a run with nobody to answer stops rather than assuming a yes.
 
@@ -331,7 +341,7 @@ The branch protection on your base picks the shape of the run. Unprotected gets 
 
 Two rules surprise people, so the preview states both in words. On `0.x`, a breaking change bumps the **minor** and a `feat` bumps the patch, because taking `0.3.0` to `1.0.0` declares an API stable off one commit footer. And the last release is the highest semver tag *merged into* HEAD, not the highest tag in the repo — which is what lets a project running `v1.x` alongside `v2.x` read its own lineage.
 
-**It stops at the tag.** No `npm publish`, no `cargo publish`. The tag it pushes is already the trigger a publish workflow listens for, and it never moves or deletes a published tag — a bad release is fixed by cutting the next one.
+**`shipkit release` stops at the tag.** No `npm publish`, no `cargo publish`. The tag it pushes is already the trigger a publish workflow listens for, and it never moves or deletes a published tag — a bad release is fixed by cutting the next one.
 
 ## The layers underneath
 
