@@ -40,7 +40,7 @@ Makefile                        command surface (run `make help`)
 | `commitkit` | conventional git commits from the diff | public |
 | `prkit` | draft & open a GitHub PR from the branch diff | public |
 | `mergekit` | pull an open PR into a worktree, set it up for manual review, merge it on your say-so, or service review feedback on a PR you authored | public |
-| `releasekit` | cut a release from the Conventional Commits already in the log — derive the semver bump and changelog, bump the manifest, tag it, publish the GitHub release | public |
+| `shipkit` | see which commits are not live yet, in one project or all of them, and cut a release from the Conventional Commits already in the log | public |
 | `issuekit` | create, start, close, sync, and triage GitHub issues across the workflow | public |
 | `repokit` | set a repo's About description + topics, provision the issuekit lifecycle labels, set up a new repo's settings and baseline files, and renumber older docs artifacts into the serial naming | public |
 | `designkit` | derive a project's design system from the UI it already ships into a spec-compliant `DESIGN.md`, and keep it true as the code moves | public |

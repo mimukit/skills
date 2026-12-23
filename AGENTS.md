@@ -10,7 +10,7 @@ Rules:
 - **One word, lowercase**, functional term first with `kit` appended: `commitkit`, `humankit`, `prkit`.
 - **The functional word must lead** so the skill stays searchable — people search `commit`, not `kit`. Never bury the term behind a prefix.
 - **Shorten an awkward root** rather than force a clumsy join: `humanize` → `humankit`, not `humanizekit`.
-- **Avoid collisions** with well-known tools: `speckit` (GitHub spec-kit), `shipkit` (SaaS boilerplate), and anything already popular.
+- **Avoid collisions** with well-known tools: `speckit` (GitHub spec-kit) and anything already popular.
 - The `name:` field in a skill's frontmatter **must match its directory name exactly**.
 
 ## Descriptions

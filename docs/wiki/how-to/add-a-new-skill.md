@@ -16,7 +16,7 @@ One lowercase word, functional term first, `kit` appended: `commitkit`, `humanki
 
 - **The functional word leads**, so the skill stays searchable — people search `commit`, not `kit`. Never bury the term behind a prefix.
 - **Shorten an awkward root** rather than force a clumsy join: `humanize` → `humankit`, not `humanizekit`.
-- **Check for collisions** with well-known tools. `speckit` (GitHub's spec-kit) and `shipkit` (a SaaS boilerplate) are already taken.
+- **Check for collisions** with well-known tools. `speckit` (GitHub's spec-kit) is already taken.
 
 Lint warns if the name isn't a single lowercase word ending in `kit`, and errors if it doesn't match the directory.
 

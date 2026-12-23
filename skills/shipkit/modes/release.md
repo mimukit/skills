@@ -1,17 +1,6 @@
----
-name: releasekit
-description: >-
-  Cut a release from the Conventional Commits a repo already writes: derive the semver bump and a changelog from the commit range, bump the manifest, tag it, and publish a GitHub release, all behind a mandatory preview. Use when the user says "cut a release", "tag a version", "release this", "what's the next version", "generate a changelog", "ship v2", or "/releasekit". It never publishes to a package registry and never moves a published tag.
-license: MIT
-disable-model-invocation: true
-allowed-tools: Bash, Read, Write, Edit, AskUserQuestion, Skill
-metadata:
-  internal: false
----
+## Mode: `release`
 
-# releasekit
-
-**releasekit stops at the tag.** It never runs `npm publish`, `twine upload`, or `cargo publish`. It never moves or deletes a published tag; a bad release is fixed by cutting the next one.
+**`release` stops at the tag.** It never deploys. It never runs `npm publish`, `twine upload`, or `cargo publish`. It never moves or deletes a published tag; a bad release is fixed by cutting the next one.
 
 ## Procedure
 
@@ -19,7 +8,7 @@ metadata:
 
 Every check runs before anything mutates, and each failure names itself rather than falling through to a later one. Preflight is done when every check below has passed or has stopped the run with its named refusal.
 
-**Environment.** Confirm git, a remote, and a usable `gh`. Without `gh`, releasekit still writes the changelog and cuts the tag, so say once that the GitHub release and the CI check are both skipped, and why. Do not fail wholesale for a missing enrichment.
+**Environment.** Confirm git, a remote, and a usable `gh`. Without `gh`, `release` still writes the changelog and cuts the tag, so say once that the GitHub release and the CI check are both skipped, and why. Do not fail wholesale for a missing enrichment.
 
 **Base ref.** Never assume `main`. When `gitkit` is installed, ask it. Otherwise resolve it directly:
 
@@ -123,7 +112,7 @@ On an `--allow-empty` release, list the omitted commits under **Other**. Render 
 
 ### 4. Preview and confirm
 
-The preview is mandatory and always renders. `releasekit preview` ends here having mutated nothing; a bare `releasekit` waits for a confirmation here and mutates nothing until it gets one. The gate has no exemption: a run with nobody to answer, such as an unattended pipeline, stops here.
+The preview is mandatory and always renders. `release preview` ends here having mutated nothing; `release` waits for a confirmation here and mutates nothing until it gets one. The gate has no exemption: a run with nobody to answer, such as an unattended pipeline, stops here.
 
 Lead with the path, then the facts:
 
@@ -180,16 +169,16 @@ The hand-off differs by path, so report the one that ran.
 
 - *What changed.* The version, the files bumped, and the commit created.
 - *Where it landed.* The tag name, the release URL, and the branch pushed.
-- *Next.* There is no next kit. Say that pushing the tag may have started a publish workflow, and that releasekit does not own or watch it. Name `gh release edit` for a typo in the notes.
+- *Next.* When the project has a deploy runbook or a deploy command, name it, because the release is not live yet. Otherwise say that there is no next step. Say that pushing the tag may have started a publish workflow, and that `release` does not own or watch it. Name `gh release edit` for a typo in the notes.
 
 **Release-PR path, prepare.** This is not terminal.
 
 - *What changed.* The release branch, the commit on it, and the PR opened. Say plainly that no tag exists yet.
 - *Where it landed.* The branch name and the PR URL.
-- *Next.* Review and merge the PR. Use **mergekit** when it is installed, otherwise `gh pr merge`. Then run releasekit again to tag the merged commit.
+- *Next.* Review and merge the PR. Use **mergekit** when it is installed, otherwise `gh pr merge`. Then run `shipkit release` again to tag the merged commit.
 
 ## Notes
 
-- **Prereleases are read, never written.** releasekit passes over an existing `-rc.N` tag and never creates one.
+- **Prereleases are read, never written.** `release` passes over an existing `-rc.N` tag and never creates one.
 - **Follow the repo over these defaults.** A repo with its own changelog format, a `CHANGELOG` at a different path, or a documented release procedure gets that, and say you followed it.
 - No filesystem or shell (a browser-based agent, say)? Then you cannot read the log or cut anything. Instead print the derived version, the rendered changelog as a codeblock, and the exact `git tag` and `gh release create` commands for the user to run.

@@ -29,7 +29,8 @@ If you only remember one thing: **[`statuskit`](../../skills/statuskit/SKILL.md)
             ▼
    LAND     mergekit start ──▶ mergekit close (runs issuekit close + sync)
             ▼
-   RELEASE  releasekit ──▶ changelog · tag · GitHub release   (when you're cutting one)
+   RELEASE  shipkit status  ──▶ what is not live yet, one project or all
+            shipkit release ──▶ changelog · tag · GitHub release   (when you're cutting one)
 
             gitkit    ┄┄▶ worktree · setup · branch name · base ref · rebase vs merge · stacks
                           borrowed by issuekit start, prkit, mergekit, issuekit close
@@ -71,7 +72,7 @@ flowchart TD
         M1["mergekit start"] --> M2["mergekit close<br>runs issuekit close + sync"]
     end
 
-    RL["releasekit<br>changelog · tag · GitHub release<br>per release, not per issue"]
+    RL["shipkit<br>status: what is not live yet<br>release: changelog · tag · GitHub release<br>per release, not per issue"]
 
     GK["gitkit<br>worktree · setup · branch name · base ref · rebase vs merge · stacks"]
     DK["domainkit<br>CONTEXT.md overview + glossary · ADRs<br>record · init · audit"]
@@ -318,13 +319,15 @@ After the merge, `issuekit close` is one action that closes the issue, unblocks 
 
 If the tracker has drifted more broadly — several PRs merged elsewhere whose issues are still open — run `issuekit sync`, which sweeps everything and touches no worktree.
 
-### releasekit — turn merged work into a version
+### shipkit — see what is not live, and turn merged work into a version
 
-[`releasekit`](../../skills/releasekit/SKILL.md) is the end of the line, and the only step here that runs **per release rather than per issue** — several trips around the loop usually land before you cut one. It reads back the tax `commitkit` collects on every commit: the type, the scope, and the `!` marker are exactly the inputs a semver bump and a changelog are computed from. It resolves the range since the last release tag, derives the version, renders one Keep a Changelog section, bumps the manifest, tags it, and publishes the GitHub release.
+`shipkit status` counts what merged since the last deploy and gives one verdict: STUCK, DEPLOY, UNKNOWN, MINOR, or LIVE. `shipkit status all` ranks every project beside this one, which is how you find the project you forgot. Both fetch, read refs, and change nothing else. A bare `shipkit` runs `status`. The deploy itself stays with the project's own runbook or deploy command.
 
-It has no modes — one procedure with two exits. `releasekit preview` stops after the preview having mutated nothing; a bare `releasekit` waits at that same preview for your confirmation. That gate has no exemption, which is why it sits outside `afkkit`'s span: a version number is spent permanently, so a run with nobody to answer stops rather than assuming a yes.
+[`shipkit release`](../../skills/shipkit/modes/release.md) is the end of the line, and the only step here that runs **per release rather than per issue** — several trips around the loop usually land before you cut one. It reads back the tax `commitkit` collects on every commit: the type, the scope, and the `!` marker are exactly the inputs a semver bump and a changelog are computed from. It resolves the range since the last release tag, derives the version, renders one Keep a Changelog section, bumps the manifest, tags it, and publishes the GitHub release.
 
-The branch protection on your base picks the shape of the run. Unprotected gets the direct path — commit, tag, push, release. Protected gets a **release PR**: the bump and changelog land on a `release-v<version>` branch and releasekit stops, so on that path it is *not* terminal and takes two invocations. You merge the PR (`mergekit`, or by hand), then run it again to tag the merged commit. It works out which half it's in by reading the repo — a merged, untagged `chore(release):` commit means finish — rather than keeping state that could drift.
+It is one procedure with two exits. `shipkit release preview` stops after the preview having mutated nothing; `shipkit release` waits at that same preview for your confirmation. That gate has no exemption, which is why it sits outside `afkkit`'s span: a version number is spent permanently, so a run with nobody to answer stops rather than assuming a yes.
+
+The branch protection on your base picks the shape of the run. Unprotected gets the direct path — commit, tag, push, release. Protected gets a **release PR**: the bump and changelog land on a `release-v<version>` branch and `shipkit release` stops, so on that path it is *not* terminal and takes two invocations. You merge the PR (`mergekit`, or by hand), then run it again to tag the merged commit. It works out which half it's in by reading the repo — a merged, untagged `chore(release):` commit means finish — rather than keeping state that could drift.
 
 Two rules surprise people, so the preview states both in words. On `0.x`, a breaking change bumps the **minor** and a `feat` bumps the patch, because taking `0.3.0` to `1.0.0` declares an API stable off one commit footer. And the last release is the highest semver tag *merged into* HEAD, not the highest tag in the repo — which is what lets a project running `v1.x` alongside `v2.x` read its own lineage.
 
