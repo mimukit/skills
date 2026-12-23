@@ -54,6 +54,7 @@ Prepare the documents the runbook wants before the release. Then print one propo
 - the features and fixes in plain words, then the full commit list;
 - **commits the user may not expect**: unpushed local commits, commits by another author, and commits that landed after the user's request;
 - each migration, with one line on what it changes and whether old code still runs on the new schema;
+- the [environment section](status.md#4-environment-keys), when a key is new, changed, or removed, with what the preflight showed about each key;
 - every preflight result, and the risks you found in the diffs you read;
 - every command that will run, in order, with its flags, and the tag that shipkit adds when the deploy command writes none;
 - how to go back. After this deploy, the rollback target is the version that is **live now**, which is the first row of `pending.sh --history`, and not its printed target. The migrations in this proposal stay applied after a rollback. When the live code cannot run on the new schema, say that a rollback will not work without more steps.

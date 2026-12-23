@@ -65,6 +65,45 @@ new_migrations() {
     | grep -vE '(__init__\.py|\.down\.sql|\.(test|spec)\.[jt]s)$'
 }
 
+# Files that declare environment keys, in <ref>.
+env_examples() { g ls-tree -r --name-only "$1" | grep -E '(^|/)(\.env|\.dev\.vars|env)([._-][A-Za-z0-9_-]+)*[._-](example|sample|template|dist)$'; }
+env_schemas() { g ls-tree -r --name-only "$1" | grep -E '(^|/)env([.-][A-Za-z0-9_-]+)*\.(ts|js|mjs|py)$' | grep -vE '\.(test|spec|d)\.'; }
+
+# KEY<tab>default for each key that an example file in <ref> lists.
+env_defaults() {
+  local f
+  env_examples "$1" | while IFS= read -r f; do g show "$1:$f"; done \
+    | sed -nE 's/^#? ?(export )?([A-Z][A-Z0-9_]+)=(.*)$/\2	\3/p' | tr -d '\r' | LC_ALL=C sort -u
+}
+
+# Every key that an example file, an env schema, or the code in <ref> names.
+env_keys() {
+  local f
+  {
+    env_defaults "$1" | cut -f1
+    env_schemas "$1" | while IFS= read -r f; do g show "$1:$f"; done \
+      | sed -nE "s/^[[:space:]]*[\"']?([A-Z][A-Z0-9_]+)[\"']?[[:space:]]*:.*/\1/p"
+    g grep -hIoE '(process\.env|import\.meta\.env|Bun\.env)\.[A-Z][A-Z0-9_]+|(os\.environ(\.get)?|os\.getenv|os\.Getenv|ENV\.fetch|ENV|getenv)[[(]["'"'"'][A-Z][A-Z0-9_]+' "$1" \
+      -- ':!*.md' ':!*.test.*' ':!*.spec.*' 2>/dev/null | sed -E 's/.*[^A-Z0-9_]([A-Z][A-Z0-9_]+)$/\1/'
+  } | LC_ALL=C sort -u
+}
+
+# new, changed, and removed keys between <from> and <to>. Names only, never a default.
+env_changes() {
+  local old new
+  old=$(env_keys "$1") new=$(env_keys "$2")
+  LC_ALL=C comm -13 <(printf '%s\n' "$old") <(printf '%s\n' "$new") | sed '/^$/d; s/^/new      /'
+  LC_ALL=C comm -3 <(env_defaults "$1") <(env_defaults "$2") | sed 's/^	//' | cut -f1 | LC_ALL=C sort -u \
+    | LC_ALL=C comm -12 - <(LC_ALL=C comm -12 <(printf '%s\n' "$old") <(printf '%s\n' "$new")) | sed '/^$/d; s/^/changed  /'
+  LC_ALL=C comm -23 <(printf '%s\n' "$old") <(printf '%s\n' "$new") | sed '/^$/d; s/^/removed  /'
+}
+
+# Changed files whose diff can say what a key needs.
+env_files() {
+  g diff --no-renames --name-only "$1" "$2" | LC_ALL=C sort \
+    | LC_ALL=C comm -12 - <({ env_examples "$1"; env_examples "$2"; env_schemas "$1"; env_schemas "$2"; } | LC_ALL=C sort -u)
+}
+
 # Commits that are live but sit off the base's first-parent line: a hotfix branch,
 # before or after its merge back.
 side_commits() {
@@ -271,7 +310,7 @@ survey() {
 }
 
 print_detail() {
-  local name prs="not checked" n
+  local name prs="not checked" n envs files
   name=$(basename "$(dirname "$(common_dir "$repo")")")
   if [ -n "$live" ]; then
     printf '%-10s live %s, %s ago (%s)\n' "$name" "$version" "$(age "$live_at")" "$source"
@@ -294,6 +333,11 @@ print_detail() {
       END { if (n > max) printf "  and %d more\n", n - max }'
   fi
   [ -n "$mig_files" ] && printf '\nMigrations\n%s\n' "$(printf '%s\n' "$mig_files" | sed 's/^/  /')"
+  if [ -n "$live" ] && [ -n "$base" ]; then
+    envs=$(env_changes "$live" "$base") files=$(env_files "$live" "$base")
+    [ -n "$envs" ] && printf '\nEnvironment keys\n%s\n' "$(printf '%s\n' "$envs" | sed 's/^/  /')"
+    [ -n "$files" ] && printf '\nEnvironment files changed\n%s\n' "$(printf '%s\n' "$files" | sed 's/^/  /')"
+  fi
   return 0
 }
 
