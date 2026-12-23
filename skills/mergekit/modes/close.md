@@ -109,6 +109,8 @@ Take the Merge path or the [Fix path](#fix-path), whichever verdict the reviewer
 
    **Next.** Name the next piece of work, naming a kit only when it's installed: an issue this merge unblocked, from either the issuekit `close` or the issuekit `sync` pass, is the strongest candidate (**issuekit `start <n>`**), otherwise the next PR waiting on you (`list`), otherwise **statuskit** to re-orient. If a dependent was unblocked *and* another PR is waiting, the PR wins. A merged `hotfix-*` PR whose repository declares `backport:` branches outranks both: the next move is **gitkit** `hotfix` backport for this PR, otherwise a `git cherry-pick -x` onto each branch through its own PR.
 
+   **Not live yet.** When a `deploy-*` tag exists, a merge is not a deploy. After the fetch, count the commits past the newest one with `git rev-list --count --cherry-pick --right-only --no-merges <tag>...origin/<base>`, and print one line: "<N> commits on `<base>` are not live since `<tag>`. Run **shipkit** to release and deploy." Without shipkit, name the project's deploy runbook or command. This line reports and does not replace the next move. When no `deploy-*` tag exists, write nothing here.
+
    **Migrations.** When the merge carried migration files, close the hand-off with this reminder, as the last thing the reviewer reads:
 
    > This merge adds 2 migration files:
