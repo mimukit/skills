@@ -11,7 +11,7 @@ A hotfix run takes a written spec in place of a `ready` issue. It cuts its workt
 
 **The spec is the issue.** It states the symptom or the change, and at least one observable result that confirms the fix, such as "`GET /login` with an expired cookie returns 302 to `/login`, not 500". A spec with no observable result gives the acceptance check nothing to test. In an attended session, ask for one result before the start. In a headless session, refuse with that reason as a **skipped** outcome.
 
-**The run starts at the gitkit `hotfix` call.** Before that call, the user is still present, and the questions below are pre-start questions. After it, [the decision policy](SKILL.md#the-decision-policy) holds and the run asks nothing.
+**The run becomes unattended when the environment check passes.** Until then the user is still present: the gitkit questions below, and a failed environment check, go to them. After it, [the decision policy](SKILL.md#the-decision-policy) holds and the run asks nothing.
 
 One hotfix runs per invocation. `afkkit all` never includes a hotfix.
 
@@ -31,7 +31,7 @@ Naming the hotfix and its spec authorizes the list in [the contract](SKILL.md#th
 This replaces [Start the issue](SKILL.md#1-start-the-issue).
 
 1. **Answer gitkit's questions first.** gitkit `hotfix` asks at most two questions before the worktree exists: whether to cut from a deploy branch that its evidence found, and whether to move uncommitted changes from the main checkout. In an attended session, let gitkit ask them. In a headless session, a flow question is a refusal: report it as **skipped**, and tell the user to add a `## Hotfix flow` declaration. A headless session never moves changes from the main checkout, because the run did not make them.
-2. **Invoke gitkit `hotfix`** with the slug when the user gave one, and say the run is unattended. gitkit returns the worktree, the branch, the base, the backport list, the ship line, and the prepare result. A failed prepare is an open problem, as in the root.
+2. **Invoke gitkit `hotfix`** with the slug when the user gave one, and say the run is unattended. gitkit returns the worktree, the branch, the base, the backport list, the ship line, and the prepare result. The environment check from the root's [Start the issue](SKILL.md#1-start-the-issue) runs after the verify call below.
 3. **Write the spec.** Write the spec text verbatim to `.afkkit/spec.md` in the worktree, after the exclude entry from [The run directory](SKILL.md#the-run-directory) is in place. When `spec.md` already exists and the given text differs from it, [stop](#stops): the branch belongs to another spec.
 4. **Write `orientation.md`.** Record the base with its source (declaration, evidence file, or default), the backport list, and the ship line.
 
@@ -44,14 +44,14 @@ git -C <worktree> rev-parse --show-toplevel \
   && test -s <worktree>/.afkkit/spec.md
 ```
 
-**Done when** the call prints the worktree root, a `hotfix-` branch, and the base, `spec.md` holds the spec, and `orientation.md` names the base, the backport list, and the ship line. A refusal is recorded instead when the start did not run.
+**Done when** the call prints the worktree root, a `hotfix-` branch, and the base, `spec.md` holds the spec, `orientation.md` names the base, the backport list, and the ship line, and `progress.md` has the `env ok` line. A refusal is recorded instead when the start did not run.
 
 ## Pipeline changes
 
 Every pipeline step reads `.afkkit/spec.md` where the root reads the issue body.
 
 - **Spec gate.** There is no linked plan. Each observable result in the spec is one `checks.md` entry.
-- **Implement.** The spec has no phase headings, so the build is one group with one invariant check. The invariant checker reads the new `assumptions.md` lines against `spec.md` only.
+- **Implement.** The spec has no phase headings, so the build is one group with one invariant check and a `risk … skipped` line. The invariant checker reads the new `assumptions.md` lines against `spec.md` only.
 - **Acceptance check.** The brief names the branch and `spec.md` in place of the issue number. The spec is the stated intent for reviewkit.
 - **Open the PR.** Hand prkit the base from `orientation.md`. Tell prkit to copy `spec.md` into the body as a **Spec** section after the decisions, because no issue holds it. prkit takes the `hotfix` title type and the **Rollback** line from the branch name. The body has no `Closes` line, and there is no label advance.
 
@@ -75,7 +75,7 @@ git branch --list 'hotfix-<slug>' && git worktree list --porcelain \
 
 - A spec that differs from the stored `spec.md` is a stop.
 - There is no issue to comment on. Put the stuck state in the hand-off: the commits or paths the run found, and what a person must check.
-- Append `escalated hotfix <reason>` as the last `progress.md` line.
+- Append `escalated hotfix <reason>` as the last `progress.md` line. An environment stop writes `escalated hotfix environment: <command or key names>`, and a re-run starts again at the environment check.
 
 ## Hand off
 
