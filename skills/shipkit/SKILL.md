@@ -1,7 +1,7 @@
 ---
 name: shipkit
 description: >-
-  Take merged work to production and show what is not live yet, for any project with a deploy command, a deploy runbook, or version tags. Use when the user says "prepare a new release to deploy to production", "what's not deployed yet", "which projects need a deploy", "is this fix live", "walk me through the live checks", "get this fix to production now, without the rest", "roll back production", "cut a release", "what's the next version", "generate a changelog", or "/shipkit". It runs a project's own deploy skill as its runbook, so when both match, start with shipkit.
+  Take merged work to production and show what is not live yet, for any project with a deploy command, a deploy runbook, or version tags. Use when the user says "prepare a new release to deploy to production", "what's not deployed yet", "which projects need a deploy", "is this fix live", "write the release walkthrough", "stop making a walkthrough for this project", "get this fix to production now, without the rest", "roll back production", "cut a release", "what's the next version", "generate a changelog", or "/shipkit". It runs a project's own deploy skill as its runbook, so when both match, start with shipkit.
 license: MIT
 allowed-tools: Bash, Read, Write, Edit, AskUserQuestion, Skill
 metadata:
@@ -14,7 +14,8 @@ metadata:
 
 - a bare `shipkit`, or a request to release and deploy → read [modes/ship.md](modes/ship.md), then follow it. It proposes once, waits for one go-ahead, then releases, deploys, and verifies. It also resumes a run that stopped part way.
 - mode `status` or `status all` → read [modes/status.md](modes/status.md), then follow it. It shows what is not live, for this project or for every project beside it.
-- mode `check` → read [modes/check.md](modes/check.md), then follow it. It says whether a change is live, and closes the live checks that need a person.
+- mode `check` → read [modes/check.md](modes/check.md), then follow it. It says whether a change is live, and reruns the smoke checks.
+- a request to write the walkthrough of a release, or to change the walkthrough setting → read [modes/walkthrough.md](modes/walkthrough.md), then follow it.
 - mode `hotfix` → read [modes/hotfix.md](modes/hotfix.md), then follow it. It ships one fix without the other pending work.
 - mode `rollback` → read [modes/rollback.md](modes/rollback.md), then follow it. It puts the last good deploy back.
 - mode `release` or `release preview` → read [modes/release.md](modes/release.md), then follow it. It cuts the version, the changelog, the tag, and the GitHub release, and stops there.
@@ -53,6 +54,6 @@ bash <skill-dir>/pending.sh --history [<repo>]    # the deploys, and the last go
 - Offer **Approve all** first, with a description that says what runs, migrations included. Offer **Do not run** last. Between them, offer a smaller scope only when the runbook supports it and it is safe, such as a release with no deploy.
 - A go-ahead is an approving option that the user picks, or a message that approves, and it comes after the proposal. The request that started the run is never one. A closed, empty, or timed-out question is not one either. Treat a typed answer as a message, and ask again when it changes the plan.
 - It binds to the commit SHA in the proposal and covers each listed command once. A new commit, a changed command, or a failed command ends it: show what differs and ask again. Two differences are part of the plan: the release commit that the run itself adds on top of that SHA, and the time in a tag name.
-- Split the question only when the runbook says that something needs a separate yes. Then ask both in the same question call. An answer that does not cover an item leaves it unapproved.
+- Split the question only when the runbook says that something needs a separate yes, or when the [walkthrough setting](modes/walkthrough.md#1-read-the-setting) has no value. Then ask both in the same question call. The walkthrough answer approves nothing. An answer that does not cover an item leaves it unapproved.
 - A run with nobody to answer stops at the proposal.
 - Report a missing credential or environment value by its key name. Never print a value. When the host blocks a read of a secret file, respect that and list the check as not run.

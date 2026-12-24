@@ -25,18 +25,10 @@ Answer with one of three results, and name the evidence:
 
 ### 3. Smoke checks
 
-Run the checks the runbook lists again. Without a list, request the public URL of each deployed app, and compare the status and one expected piece of text. Send only requests that read. This step is done when each URL has a pass or a fail with its status code.
+Run the checks the runbook lists again. Without a list, request the public URL of each deployed app, and compare the status and one expected piece of text. Send only requests that read. Do not ask the user to test a page. This step is done when each URL has a pass or a fail with its status code.
 
-### 4. Checks that need a person
+### 4. Hand off
 
-Collect the checks that you cannot do, because they need a login, a payment, a real message, or a device. Take them from the runbook, from the QA plans in `docs/qa/` for the shipped work, and from each feature and fix in the live version that a user can see. Name a change that shows nothing on screen, and leave it out. Do in a browser the ones that need none of those, when a browser tool is available.
-
-Then go through the rest **one at a time**. Give the page, the action, and the expected result, and warn when the action reaches a real customer or moves real money. Wait for the answer, and record **pass**, **fail**, or **not done**. Stop when the user says so, and record the rest as not done.
-
-This step is done when every collected check has one of the three results.
-
-### 5. Hand off
-
-- **What changed.** Say that production did not change. Give the answer to the user's question first, then a table of the checks with their results.
+- **What changed.** Say that production did not change. Give the answer to the user's question first, then a table of the smoke checks with their results, when you ran them.
 - **Where it landed.** Name the live version, its deploy tag, and the URLs you requested. The reply is the only record of the results.
 - **Next.** Crown one move. After a failed check on something that worked before this deploy, crown `shipkit rollback`. After any other failed check, crown `shipkit hotfix` when the cause is known, or **debugkit** when it is installed, otherwise finding the cause first. For a change that is not live, crown `shipkit`. When everything passed, say that there is no next step.

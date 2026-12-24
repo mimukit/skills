@@ -30,7 +30,7 @@ If you only remember one thing: **[`statuskit`](../../skills/statuskit/SKILL.md)
    LAND     mergekit start ──▶ mergekit close (runs issuekit close + sync)
             ▼
    RELEASE  shipkit status ──▶ what is not live yet, one project or all
-            shipkit        ──▶ release · deploy · live checks, behind one go-ahead
+            shipkit        ──▶ release · deploy · smoke checks, behind one go-ahead
                                (+ check · hotfix · rollback · release)
 
             gitkit    ┄┄▶ worktree · setup · branch name · base ref · rebase vs merge · stacks
@@ -73,7 +73,7 @@ flowchart TD
         M1["mergekit start"] --> M2["mergekit close<br>runs issuekit close + sync"]
     end
 
-    RL["shipkit<br>status: what is not live yet<br>bare: release · deploy · live checks<br>per release, not per issue"]
+    RL["shipkit<br>status: what is not live yet<br>bare: release · deploy · smoke checks<br>per release, not per issue"]
 
     GK["gitkit<br>worktree · setup · branch name · base ref · rebase vs merge · stacks"]
     DK["domainkit<br>CONTEXT.md overview + glossary · ADRs<br>record · init · audit"]
@@ -326,8 +326,8 @@ If the tracker has drifted more broadly — several PRs merged elsewhere whose i
 [`shipkit`](../../skills/shipkit/SKILL.md) starts where the merge ends, because merged work is not live work. It runs per release, not per issue.
 
 - **`shipkit status`** counts what merged since the last deploy and gives one verdict: STUCK, HOLD, DEPLOY, UNKNOWN, MINOR, or LIVE. `shipkit status all` ranks every project beside this one, which is how you find the project you forgot.
-- **`shipkit`**, with no mode, does the whole job. It runs every check that can run before the release, prints one proposal, and waits for your go-ahead. Then it releases, deploys, runs the live checks, and marks the deploy with a tag. When an earlier run stopped part way, it resumes that version.
-- **`shipkit check`** answers "is this fix live?" and walks you through the live checks that need a login, a payment, or a phone.
+- **`shipkit`**, with no mode, does the whole job. It runs every check that can run before the release, prints one proposal, and waits for your go-ahead. Then it releases, deploys, runs the smoke checks, and marks the deploy with a tag. It can leave a walkthrough of the new features as a checklist, a Markdown guide, or a PDF. It asks for that choice one time per project and saves it, and you can change it in plain words. When an earlier run stopped part way, it resumes that version.
+- **`shipkit check`** answers "is this fix live?" and reruns the smoke checks.
 - **`shipkit hotfix`** ships one fix from the live commit, and then brings it back to the base.
 - **`shipkit rollback`** puts the last good deploy back. It names the migrations that stay applied, and it leaves a `rollback-*` tag so `status` stays correct.
 

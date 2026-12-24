@@ -18,7 +18,11 @@ Run each prompt in a fresh session and record whether shipkit fired and which mo
 **check**
 
 - "Is the login SMS fix live?"
-- "Walk me through the live checks for the last deploy"
+
+**walkthrough**
+
+- "Write the release walkthrough for the last deploy"
+- "Stop making a walkthrough for this project"
 
 **hotfix**
 

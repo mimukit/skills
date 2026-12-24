@@ -31,12 +31,12 @@ Follow [ship.md](ship.md) from its preflight, with these differences:
 
 ### 5. Bring the fix back to the base
 
-**The next deploy from the base undoes the fix until the base holds it.** Do this after the smoke checks and the deploy tag, and before the checks that need a person. Follow the project's rule for this. Without one, merge the hotfix branch into the base with a merge commit, because a rebase would rewrite the commit that the tags name. Use a pull request when the base is protected. In a conflict on the version or the changelog, keep both changelog entries and the higher version. Stop and ask on any other conflict.
+**The next deploy from the base undoes the fix until the base holds it.** Do this after the smoke checks and the deploy tag, and before the walkthrough. Follow the project's rule for this. Without one, merge the hotfix branch into the base with a merge commit, because a rebase would rewrite the commit that the tags name. Use a pull request when the base is protected. In a conflict on the version or the changelog, keep both changelog entries and the higher version. Stop and ask on any other conflict.
 
 This step is done when `git merge-base --is-ancestor <deployed-sha> origin/<base>` succeeds, and `pending.sh` counts the other pending work and not the fix. When the return waits on a pull request, it is done when that pull request is open.
 
 ### 6. Hand off
 
-- **What changed.** Name the fix, the version, and the live checks with their results. Give the number of commits that stayed behind.
+- **What changed.** Name the fix, the version, and the smoke checks with their results. Give the number of commits that stayed behind.
 - **Where it landed.** Give the deploy tag, the release URL, and the branch and its worktree. Say whether the fix is on the base.
 - **Next.** Crown one move. While the fix is not on the base, crown the merge of its pull request, with **mergekit** when it is installed, otherwise `gh pr merge --merge`. After that, crown the removal of the worktree, the local branch, and the branch on `origin`, with **gitkit** `clean` when it is installed, otherwise `git worktree remove`, `git branch -d`, and `git push origin --delete`.

@@ -59,6 +59,8 @@ Prepare the documents the runbook wants before the release. Then print one propo
 - every command that will run, in order, with its flags, and the tag that shipkit adds when the deploy command writes none;
 - how to go back. After this deploy, the rollback target is the version that is **live now**, which is the first row of `pending.sh --history`, and not its printed target. The migrations in this proposal stay applied after a rollback. When the live code cannot run on the new schema, say that a rollback will not work without more steps.
 
+Read the [walkthrough setting](walkthrough.md#1-read-the-setting) before you ask. When it has no value, its question goes into the same call as the go-ahead.
+
 Ask for the go-ahead under [The go-ahead](../SKILL.md#the-go-ahead) rules, and run nothing until the user approves. This step is done when the user has approved or declined the proposal.
 
 ### 4. Release
@@ -79,16 +81,16 @@ When it fails, stop. Report the step that failed, its error lines, and what is l
 
 ### 6. Verify
 
-Read [check.md](check.md), and take these in order. The tag comes before the questions, because a session that ends between them would leave a live deploy that no tag records.
+Take these in order. After the go-ahead, the run asks the user nothing more about a deploy that works.
 
-1. Run its [smoke checks](check.md#3-smoke-checks). When one fails, write no tag. Report what is live, and crown `rollback`.
+1. Run the [smoke checks](check.md#3-smoke-checks). When one fails, write no tag. Report what is live, and crown `rollback`.
 2. Write the deploy tag when the project's command wrote none, as [Live](../SKILL.md#live) says, then run `pending.sh` again.
-3. Go through its [checks that need a person](check.md#4-checks-that-need-a-person). Then use the hand-off below, not the one in check.md.
+3. Follow [walkthrough.md](walkthrough.md) with the saved setting. Then use the hand-off below, not the one in that file.
 
-This step is done when `pending.sh` names the shipped commit as live, and each open check has an answer or is listed as not done.
+This step is done when `pending.sh` names the shipped commit as live, and the walkthrough is written, or the setting is `none`.
 
 ### 7. Hand off
 
-- **What changed.** Name the version, the deployed SHA, each migration that ran, and each check with its result. List the checks that nobody did. When the run stopped, name the last step that landed and the first one that did not.
-- **Where it landed.** Give the live URL, the deploy tag, the release URL, and the path of each document. Print the summary for stakeholders here when the runbook wants one.
-- **Next.** Crown one move. A failed live check comes first, with `shipkit rollback` or `shipkit hotfix`. A blocker comes next, with what clears it, then `shipkit` again. An open live check comes next, with `shipkit check`. When everything passed, say that there is no next step.
+- **What changed.** Name the version, the deployed SHA, each migration that ran, and each smoke check with its result. When the run stopped, name the last step that landed and the first one that did not.
+- **Where it landed.** Give the live URL, the deploy tag, the release URL, and the path of each document, the walkthrough included. Print the summary for stakeholders here when the runbook wants one.
+- **Next.** Crown one move. A failed smoke check comes first, with `shipkit rollback` or `shipkit hotfix`. A blocker comes next, with what clears it, then `shipkit` again. When everything passed, say that there is no next step. A walkthrough that nobody has done yet is not an open task.
